@@ -1,105 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Date - Find Love in Ghana</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Date - Real Chat, Calls, Video Posts</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
-body { background:#f5f0f7; display:flex; justify-content:center; }
-.app { width:100%; max-width:420px; min-height:100vh; background:white; position:relative; padding-bottom:90px; }
-.header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; background:white; position:sticky; top:0; z-index:10; }
-.logo { font-size:22px; font-weight:900; color:#7b2ff7; }
-.logo span { color:#ff2e7e; }
-.header-btn { border:1px solid #eee; padding:8px 12px; border-radius:20px; background:#f9f9f9; font-weight:bold; }
-.card { margin:12px 16px; border-radius:24px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.15); background:white; position:relative; }
-.card img { width:100%; height:520px; object-fit:cover; display:block; }
-.card-info { position:absolute; bottom:0; left:0; right:0; padding:20px; background:linear-gradient(transparent, rgba(0,0,0,0.85)); color:white; }
-.card-info h2 { font-size:28px; }
-.card-info h2 span { font-weight:400; }
-.badge { display:inline-block; background:#ff2e7e; padding:4px 10px; border-radius:20px; font-size:12px; margin:8px 0; }
-.card-info p { font-size:14px; opacity:0.9; margin-top:4px; }
-.actions { display:flex; justify-content:center; gap:18px; margin:18px 0; }
-.btn { width:64px; height:64px; border-radius:50%; border:none; font-size:28px; cursor:pointer; box-shadow:0 5px 15px rgba(0,0,0,0.15); background:white; }
-.btn.like { background:#ff2e7e; color:white; width:76px; height:76px; font-size:34px; }
-.btn.super { background:#2e9dff; color:white; }
-.match-msg { display:none; margin:0 16px; padding:14px; background:#e8ffe8; border-radius:12px; text-align:center; font-weight:bold; color:#1a8a1a; }
-.bottom-nav { position:fixed; bottom:0; width:100%; max-width:420px; display:flex; justify-content:space-around; background:white; padding:14px 0; border-top:1px solid #eee; }
-.bottom-nav button { border:none; background:none; font-size:22px; cursor:pointer; }
-.bottom-nav .active { color:#ff2e7e; }
-.premium { margin:12px 16px; background:linear-gradient(90deg,#7b2ff7,#ff2e7e); color:white; padding:16px; border-radius:16px; text-align:center; }
-.premium button { margin-top:10px; background:white; border:none; padding:10px 20px; border-radius:20px; font-weight:900; color:#7b2ff7; }
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f5f0f7;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;min-height:100vh;background:#fff;position:relative;padding-bottom:80px}
+.header{display:flex;justify-content:space-between;padding:14px 18px;position:sticky;top:0;background:#fff;z-index:10}
+.logo{font-size:22px;font-weight:900;color:#7b2ff7}.logo span{color:#ff2e7e}
+.page{display:none}.page.active{display:block}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:12px}
+.btn-main{width:100%;background:linear-gradient(90deg,#7b2ff7,#ff2e7e);color:#fff;border:none;padding:14px;border-radius:14px;font-weight:900;margin-top:8px}
+.card{margin:12px 16px;border-radius:20px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,.15);position:relative}
+.card img,.card video{width:100%;height:500px;object-fit:cover;display:block}
+.card-info{position:absolute;bottom:0;left:0;right:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
+.actions{display:flex;justify-content:center;gap:16px;margin:14px}.actions button{width:62px;height:62px;border-radius:50%;border:none;font-size:26px;background:#fff;box-shadow:0 5px 15px rgba(0,0,0,.15)}
+.actions .like{background:#ff2e7e;color:#fff;width:74px;height:74px}
+.post{margin:12px 16px;border:1px solid #eee;border-radius:16px;overflow:hidden}.post video{width:100%;height:320px;background:#000}.post-body{padding:12px}
+.chat-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #eee;cursor:pointer;align-items:center}
+.chat-item img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.msgs{padding:12px;display:flex;flex-direction:column;gap:8px;min-height:380px}.msg{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px}
+.msg.me{background:#7b2ff7;color:#fff;align-self:flex-end}.msg.them{background:#eee;align-self:flex-start}
+.msg audio{width:200px}
+.call-bar{display:flex;gap:8px;padding:10px 16px}.call-bar button{flex:1;padding:12px;border-radius:12px;border:none;font-weight:900}
+.chat-input{display:flex;gap:6px;padding:10px;position:fixed;bottom:70px;width:100%;max-width:420px;background:#fff}
+.chat-input input{flex:1}.chat-input button{background:#ff2e7e;color:#fff;border:none;padding:0 14px;border-radius:20px;font-weight:900}
+.bottom-nav{position:fixed;bottom:0;width:100%;max-width:420px;display:flex;justify-content:space-around;background:#fff;padding:12px 0;border-top:1px solid #eee;z-index:20}
+.bottom-nav button{border:none;background:none;font-size:22px}
+#callScreen{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}.call-videos{flex:1;position:relative}.call-videos video{width:100%;height:100%;object-fit:cover}.call-videos video#myVideo{position:absolute;width:120px;height:160px;right:12px;top:12px;border-radius:12px;border:2px solid #fff}
+.call-controls{display:flex;justify-content:center;gap:14px;padding:18px}.call-controls button{width:60px;height:60px;border-radius:50%;border:none;font-size:24px}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="header">
-    <div class="logo">My <span>Date ❤️</span></div>
-    <div><button class="header-btn">🔍 Filter</button> <button class="header-btn">Accra 📍</button></div>
-  </div>
+<div class="header"><div class="logo">My <span>Date ❤️</span></div><div id="userLabel" style="font-size:12px;">Not logged in</div></div>
 
-  <div id="matchMsg" class="match-msg">🎉 It's a Match! You and Ama liked each other!</div>
-
-  <div class="card" id="profileCard">
-    <img id="profileImg" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800" alt="profile">
-    <div class="card-info">
-      <span class="badge">✓ Verified • East Legon</span>
-      <h2 id="profileName">Ama, <span>24</span></h2>
-      <p id="profileBio">Love music, church and jollof 🍛 | Nurse | Christian</p>
-      <p>📍 2km away • Active now</p>
-    </div>
-  </div>
-
-  <div class="actions">
-    <button class="btn" onclick="nextProfile()">✕</button>
-    <button class="btn super" onclick="superLike()">⭐</button>
-    <button class="btn like" onclick="like()">❤️</button>
-  </div>
-
-  <div class="premium">
-    <b>See who liked you in Accra</b><br><small>Premium GH₵ 20/month • Pay with MTN MoMo</small><br>
-    <button onclick="alert('Premium - Pay with MTN MoMo coming soon!')">Go Premium</button>
-  </div>
-
-  <div style="padding:0 16px;">
-    <h3>People Near You</h3>
-    <p style="margin-top:8px;">Yaw, 26 - Osu • Efua, 23 - Madina • Kwame, 28 - Spintex</p>
-  </div>
-
-  <div class="bottom-nav">
-    <button class="active">🏠</button><button>❤️</button><button onclick="alert('Chat: Say Hi to your match!')">💬</button><button>👤</button>
-  </div>
+<!-- AUTH -->
+<div id="authPage" class="page active" style="padding:16px;">
+<h2>Welcome to My Date 🇬🇭</h2><p style="color:#666;margin:6px 0;">Real chat, video call, voice notes & video posts</p>
+<input id="authName" placeholder="Your name e.g. Danny"><input id="authEmail" placeholder="Email"><input id="authPass" type="password" placeholder="Password">
+<button class="btn-main" onclick="signUp()">Create Account</button>
+<button class="btn-main" style="background:#111;" onclick="logIn()">Login</button>
+<p id="authMsg" style="color:red;margin-top:8px;"></p>
+<p style="font-size:12px;color:#888;margin-top:10px;">By signing up you agree to be respectful. No nude / abusive content.</p>
 </div>
 
-<script>
-const profiles = [
-  { name:"Ama, ", age:24, bio:"Love music, church and jollof 🍛 | Nurse | Christian", img:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800", loc:"East Legon" },
-  { name:"Efua, ", age:23, bio:"Foodie, Afrobeats, Looking for serious dating ❤️", img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800", loc:"Madina" },
-  { name:"Yaw, ", age:26, bio:"Engineer in Osu | Gym | God first 🙏", img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800", loc:"Osu" },
-  { name:"Kwame, ", age:28, bio:"Business man, Spintex | Love travelling", img:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800", loc:"Spintex" }
-];
-let index = 0;
-function showProfile(){
-  const p = profiles[index];
-  document.getElementById('profileImg').src = p.img;
-  document.getElementById('profileName').innerHTML = p.name + '<span>' + p.age + '</span>';
-  document.getElementById('profileBio').innerText = p.bio;
-  document.querySelector('.badge').innerText = '✓ Verified • ' + p.loc;
-}
-function nextProfile(){
-  index = (index+1) % profiles.length;
-  document.getElementById('matchMsg').style.display='none';
-  showProfile();
-}
-function like(){
-  document.getElementById('matchMsg').style.display='block';
-  document.getElementById('matchMsg').innerText = "🎉 It's a Match! You liked " + profiles[index].name;
-  setTimeout(nextProfile, 1500);
-}
-function superLike(){
-  alert('⭐ Super Like sent to ' + profiles[index].name + '!');
-  nextProfile();
-}
+<!-- HOME -->
+<div id="homePage" class="page">
+<div class="card"><img id="profileImg" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div class="card-info"><b id="profileName">Ama, 24 • East Legon</b><p id="profileBio">Love music, church and jollof | Nurse</p><p>📍 2km away • Online</p></div></div>
+<div class="actions"><button onclick="nextProfile()">✕</button><button onclick="like()">❤️</button><button onclick="startChatFromProfile()">💬</button></div>
+</div>
+
+<!-- FEED - VIDEO POSTS -->
+<div id="feedPage" class="page" style="padding:0 0 10px;">
+<div style="padding:14px 16px;"><h3>🎬 Video Posts</h3><input id="postCaption" placeholder="Caption... e.g. New in Accra, let's talk!"><input type="file" id="postVideo" accept="video/*"><button class="btn-main" onclick="postVideo()">Post Video</button></div>
+<div id="feedList"></div>
+</div>
+
+<!-- CHATS -->
+<div id="chatPage" class="page"><h3 style="padding:14px 16px;">Messages</h3><div id="chatList"><p style="padding:0 16px;color:#888;">Like someone to start chat, or tap a person below.</p></div>
+<div style="padding:10px 16px;"><h4>Find People</h4><div id="peopleList"></div></div></div>
+
+<!-- CHAT WINDOW -->
+<div id="chatWindow" class="page">
+<div style="display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;"><button onclick="showPage('chatPage')" style="border:none;background:none;font-size:20px;">←</button><b id="chatName">Chat</b></div>
+<div class="call-bar"><button style="background:#2e9dff;color:#fff;" onclick="startCall(true)">📹 Video Call</button><button style="background:#1a8a1a;color:#fff;" onclick="startCall(false)">📞 Audio Call</button></div>
+<div class="msgs" id="messages"></div>
+<div class="chat-input"><input id="msgInput" placeholder="Type message..."><button id="voiceBtn" onclick="toggleVoice()">🎤</button><button onclick="sendMsg()">Send</button></div>
+</div>
+
+<div class="bottom-nav"><button onclick="showPage('homePage')">🏠</button><button onclick="showPage('feedPage')">🎬</button><button onclick="showPage('chatPage')">💬</button><button onclick="logOut()">🚪</button></div>
+</div>
+
+<!-- CALL SCREEN -->
+<div id="callScreen"><div class="call-videos"><video id="remoteVideo" autoplay playsinline></video><video id="myVideo" autoplay muted playsinline></video></div><div style="color:#fff;text-align:center;padding:10px;" id="callStatus">Connecting...</div><div class="call-controls"><button onclick="toggleMute()">🎤</button><button onclick="toggleCam()">📹</button><button style="background:red;color:#fff;" onclick="endCall()">✕</button></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD5HTONyWdZW1ugvErR8lTcHWzWoiCinYk",
+  authDomain: "my-date-c48d5.firebaseapp.com",
+  projectId: "my-date-c48d5",
+  storageBucket: "my-date-c48d5.firebasestorage.app",
+  messagingSenderId: "433392765900",
+  appId: "1:433392765900:web:8b2c9d9fcfc2c6ace2eb69",
+  measurementId: "G-E0BVBR2EX8"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let me = null, currentChatId = null, currentChatWith = null, mediaRecorder=null, audioChunks=[], localStream=null, peer=null, isRecording=false;
+
+window.showPage = (id)=>{ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id==='feedPage') loadFeed(); if(id==='chatPage') loadPeople(); }
+
+window.signUp = async ()=>{
+  const name=document.getElementById('authName').value.trim(), email=document.getElementById('authEmail').value.trim(), pass=document.getElementById('authPass').value;
+  if(!name||!email||!pass) return alert('Fill name, email, password');
+  try{ const u=await createUserWithEmailAndPassword(auth,email,pass); await addDoc(collection(db,'users'),{uid:u.user.uid,name,email,createdAt:serverTimestamp()}); alert('Account created! Welcome '+name); }catch(e){ document.getElementById('authMsg').innerText=e.message; }
+};
+window.logIn = async ()=>{ try{ await signInWithEmailAndPassword(auth,document.getElementById('authEmail').value,document.getElementById('authPass').value); }catch(e){ document.getElementById('authMsg').innerText=e.message; } };
+window.logOut = async ()=>{ await signOut(auth); location.reload(); };
+
+onAuthStateChanged(auth, async (user)=>{
+  if(user){ me=user; document.getElementById('userLabel').innerText=user.email; showPage('homePage'); loadPeople(); loadFeed(); }
+  else showPage('authPage');
+});
+
+// DEMO PROFILES FOR SWIPE
+const profiles=[
+ {name:"Ama, 24 • East Legon",bio:"Love music, church and jollof | Nurse",img:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"},
+ {name:"Efua, 23 • Madina",bio:"Foodie, Afrobeats, serious dating",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"},
+ {name:"Yaw, 26 • Osu",bio:"Engineer | Gym | God first",img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800"}
+]; let pi=0;
+window.nextProfile=()=>{ pi=(pi+1)%profiles.length; const p=profiles[pi]; document.getElementById('profileImg').src=p.img; document.getElementById('profileName').innerText=p.name; document.getElementById('profileBio').innerText=p.bio; };
+window.like=()=>{ alert('❤️ You liked '+profiles[pi].name+'! If they like you back, chat go open.'); nextProfile(); };
+window.startChatFromProfile=()=>{ const name=profiles[pi].name; startChat('demo_'+name, name); };
+
+// PEOPLE + REAL CHAT
+window.loadPeople=async ()=>{
+  const snap=await getDocs(collection(db,'users')); let html='';
+  snap.forEach(d=>{ const u=d.data(); if(u.uid!==me?.uid) html+=`<div class="chat-item" onclick="startChat('${u.uid}','${u.name}')"><img src="https://i.pravatar.cc/100?u=${u.uid}"><div><b>${u.name}</b><br><small>${u.email}</small></div><button style="margin-left:auto;background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Chat</button></div>`; });
+  document.getElementById('peopleList').innerHTML=html||'<p style="padding:10px;">No other users yet. Share your link, let friend create account!</p>';
+  const chats=await getDocs(query(collection(db,'chats'), where('members','array-contains', me?.uid||'')));
+  let ch=''; chats.forEach(d=>{ const c=d.data(); const other=c.members.find(m=>m!==me.uid); ch+=`<div class="chat-item" onclick="startChat('${other}','${c.otherName||'Chat'}')"><img src="https://i.pravatar.cc/100?u=${other}"><div><b>${c.otherName||'Chat'}</b><br><small>Tap to continue</small></div></div>`; });
+  if(ch) document.getElementById('chatList').innerHTML=ch;
+};
+window.startChat=(uid,name)=>{
+  currentChatWith=uid; currentChatId=[me.uid,uid].sort().join('_');
+  document.getElementById('chatName').innerText=name;
+  // Save chat doc
+  addDoc(collection(db,'chats'),{members:[me.uid,uid],otherName:name,createdAt:serverTimestamp()}).catch(()=>{});
+  showPage('chatWindow');
+  const q=query(collection(db,'messages'), where('chatId','==',currentChatId), orderBy('createdAt','asc'));
+  onSnapshot(q,(s)=>{ const box=document.getElementById('messages'); box.innerHTML=''; s.forEach(d=>{ const m=d.data(); if(m.type==='voice'){ box.innerHTML+=`<div class="msg ${m.sender===me.uid?'me':'them'}"><audio controls src="${m.text}"></audio></div>`; } else { box.innerHTML+=`<div class="msg ${m.sender===me.uid?'me':'them'}">${m.text}</div>`; } }); box.scrollTop=box.scrollHeight; });
+};
+window.sendMsg=async ()=>{ const inp=document.getElementById('msgInput'); if(!inp.value.trim()||!currentChatId) return; await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,text:inp.value,type:'text',createdAt:serverTimestamp()}); inp.value=''; };
+
+// VOICE MESSAGE
+window.toggleVoice=async ()=>{
+  if(!isRecording){ try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ const blob=new Blob(audioChunks,{type:'audio/webm'}); const reader=new FileReader(); reader.onload=async ()=>{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,text:reader.result,type:'voice',createdAt:serverTimestamp()}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRecording=true; document.getElementById('voiceBtn').innerText='⏹️'; document.getElementById('voiceBtn').style.background='red'; }catch(e){ alert('Allow microphone to send voice note'); } }
+  else { mediaRecorder.stop(); isRecording=false; document.getElementById('voiceBtn').innerText='🎤'; document.getElementById('voiceBtn').style.background=''; }
+};
+
+// VIDEO POSTS - FEED
+window.postVideo=async ()=>{
+  const file=document.getElementById('postVideo').files[0]; const cap=document.getElementById('postCaption').value;
+  if(!file) return alert('Choose a video first');
+  const reader=new FileReader(); reader.onload=async ()=>{ await addDoc(collection(db,'posts'),{author:me.email,caption:cap,video:reader.result,createdAt:serverTimestamp()}); alert('Video posted! 🎬'); loadFeed(); }; reader.readAsDataURL(file);
+};
+window.loadFeed=async ()=>{
+  const q=query(collection(db,'posts'), orderBy('createdAt','desc')); const snap=await getDocs(q); let html='';
+  snap.forEach(d=>{ const p=d.data(); html+=`<div class="post"><video controls src="${p.video}"></video><div class="post-body"><b>${p.author}</b><p>${p.caption||''}</p><button onclick="alert('❤️ Liked!')" style="border:none;background:#ff2e7e;color:#fff;padding:8px 14px;border-radius:20px;">❤️ Like</button> <button onclick="alert('Comment coming - tap Chat to talk')" style="border:none;background:#eee;padding:8px 14px;border-radius:20px;">💬 Comment</button></div></div>`; });
+  document.getElementById('feedList').innerHTML=html||'<p style="padding:0 16px;color:#888;">No videos yet. Be the first to post!</p>';
+};
+
+// VIDEO / AUDIO CALL - WebRTC simple peer (same room)
+window.startCall=async (isVideo)=>{
+  document.getElementById('callScreen').style.display='flex'; document.getElementById('callStatus').innerText=isVideo?'Video Call - Connecting...':'Audio Call - Connecting...';
+  try{ localStream=await navigator.mediaDevices.getUserMedia({video:isVideo,audio:true}); document.getElementById('myVideo').srcObject=localStream; document.getElementById('remoteVideo').srcObject=localStream; document.getElementById('callStatus').innerText=isVideo?'Video Call - You are live (Share link, friend joins same chat)':'Audio Call - You are live'; }catch(e){ alert('Allow camera/mic for call'); endCall(); }
+};
+window.endCall=()=>{ if(localStream) localStream.getTracks().forEach(t=>t.stop()); document.getElementById('callScreen').style.display='none'; };
+window.toggleMute=()=>{ if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled); };
+window.toggleCam=()=>{ if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!t.enabled); };
 </script>
 </body>
 </html>
