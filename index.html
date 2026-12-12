@@ -37,7 +37,7 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border
 
 <!-- AUTH -->
 <div id="authPage" class="page active" style="padding:16px;">
-<h2>Welcome to My Date 🇬🇭</h2><p style="color:#666;margin:6px 0;">Real chat, video call, voice notes & video posts</p>
+<h2>Welcome to My Date 🇬🇭</h2>
 <input id="authName" placeholder="Your name e.g. Danny"><input id="authEmail" placeholder="Email"><input id="authPass" type="password" placeholder="Password">
 <button class="btn-main" onclick="signUp()">Create Account</button>
 <button class="btn-main" style="background:#111;" onclick="logIn()">Login</button>
@@ -109,62 +109,9 @@ onAuthStateChanged(auth, async (user)=>{
   else showPage('authPage');
 });
 
-// DEMO PROFILES FOR SWIPE
 const profiles=[
  {name:"Ama, 24 • East Legon",bio:"Love music, church and jollof | Nurse",img:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"},
  {name:"Efua, 23 • Madina",bio:"Foodie, Afrobeats, serious dating",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"},
  {name:"Yaw, 26 • Osu",bio:"Engineer | Gym | God first",img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800"}
 ]; let pi=0;
-window.nextProfile=()=>{ pi=(pi+1)%profiles.length; const p=profiles[pi]; document.getElementById('profileImg').src=p.img; document.getElementById('profileName').innerText=p.name; document.getElementById('profileBio').innerText=p.bio; };
-window.like=()=>{ alert('❤️ You liked '+profiles[pi].name+'! If they like you back, chat go open.'); nextProfile(); };
-window.startChatFromProfile=()=>{ const name=profiles[pi].name; startChat('demo_'+name, name); };
-
-// PEOPLE + REAL CHAT
-window.loadPeople=async ()=>{
-  const snap=await getDocs(collection(db,'users')); let html='';
-  snap.forEach(d=>{ const u=d.data(); if(u.uid!==me?.uid) html+=`<div class="chat-item" onclick="startChat('${u.uid}','${u.name}')"><img src="https://i.pravatar.cc/100?u=${u.uid}"><div><b>${u.name}</b><br><small>${u.email}</small></div><button style="margin-left:auto;background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Chat</button></div>`; });
-  document.getElementById('peopleList').innerHTML=html||'<p style="padding:10px;">No other users yet. Share your link, let friend create account!</p>';
-  const chats=await getDocs(query(collection(db,'chats'), where('members','array-contains', me?.uid||'')));
-  let ch=''; chats.forEach(d=>{ const c=d.data(); const other=c.members.find(m=>m!==me.uid); ch+=`<div class="chat-item" onclick="startChat('${other}','${c.otherName||'Chat'}')"><img src="https://i.pravatar.cc/100?u=${other}"><div><b>${c.otherName||'Chat'}</b><br><small>Tap to continue</small></div></div>`; });
-  if(ch) document.getElementById('chatList').innerHTML=ch;
-};
-window.startChat=(uid,name)=>{
-  currentChatWith=uid; currentChatId=[me.uid,uid].sort().join('_');
-  document.getElementById('chatName').innerText=name;
-  // Save chat doc
-  addDoc(collection(db,'chats'),{members:[me.uid,uid],otherName:name,createdAt:serverTimestamp()}).catch(()=>{});
-  showPage('chatWindow');
-  const q=query(collection(db,'messages'), where('chatId','==',currentChatId), orderBy('createdAt','asc'));
-  onSnapshot(q,(s)=>{ const box=document.getElementById('messages'); box.innerHTML=''; s.forEach(d=>{ const m=d.data(); if(m.type==='voice'){ box.innerHTML+=`<div class="msg ${m.sender===me.uid?'me':'them'}"><audio controls src="${m.text}"></audio></div>`; } else { box.innerHTML+=`<div class="msg ${m.sender===me.uid?'me':'them'}">${m.text}</div>`; } }); box.scrollTop=box.scrollHeight; });
-};
-window.sendMsg=async ()=>{ const inp=document.getElementById('msgInput'); if(!inp.value.trim()||!currentChatId) return; await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,text:inp.value,type:'text',createdAt:serverTimestamp()}); inp.value=''; };
-
-// VOICE MESSAGE
-window.toggleVoice=async ()=>{
-  if(!isRecording){ try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ const blob=new Blob(audioChunks,{type:'audio/webm'}); const reader=new FileReader(); reader.onload=async ()=>{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,text:reader.result,type:'voice',createdAt:serverTimestamp()}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRecording=true; document.getElementById('voiceBtn').innerText='⏹️'; document.getElementById('voiceBtn').style.background='red'; }catch(e){ alert('Allow microphone to send voice note'); } }
-  else { mediaRecorder.stop(); isRecording=false; document.getElementById('voiceBtn').innerText='🎤'; document.getElementById('voiceBtn').style.background=''; }
-};
-
-// VIDEO POSTS - FEED
-window.postVideo=async ()=>{
-  const file=document.getElementById('postVideo').files[0]; const cap=document.getElementById('postCaption').value;
-  if(!file) return alert('Choose a video first');
-  const reader=new FileReader(); reader.onload=async ()=>{ await addDoc(collection(db,'posts'),{author:me.email,caption:cap,video:reader.result,createdAt:serverTimestamp()}); alert('Video posted! 🎬'); loadFeed(); }; reader.readAsDataURL(file);
-};
-window.loadFeed=async ()=>{
-  const q=query(collection(db,'posts'), orderBy('createdAt','desc')); const snap=await getDocs(q); let html='';
-  snap.forEach(d=>{ const p=d.data(); html+=`<div class="post"><video controls src="${p.video}"></video><div class="post-body"><b>${p.author}</b><p>${p.caption||''}</p><button onclick="alert('❤️ Liked!')" style="border:none;background:#ff2e7e;color:#fff;padding:8px 14px;border-radius:20px;">❤️ Like</button> <button onclick="alert('Comment coming - tap Chat to talk')" style="border:none;background:#eee;padding:8px 14px;border-radius:20px;">💬 Comment</button></div></div>`; });
-  document.getElementById('feedList').innerHTML=html||'<p style="padding:0 16px;color:#888;">No videos yet. Be the first to post!</p>';
-};
-
-// VIDEO / AUDIO CALL - WebRTC simple peer (same room)
-window.startCall=async (isVideo)=>{
-  document.getElementById('callScreen').style.display='flex'; document.getElementById('callStatus').innerText=isVideo?'Video Call - Connecting...':'Audio Call - Connecting...';
-  try{ localStream=await navigator.mediaDevices.getUserMedia({video:isVideo,audio:true}); document.getElementById('myVideo').srcObject=localStream; document.getElementById('remoteVideo').srcObject=localStream; document.getElementById('callStatus').innerText=isVideo?'Video Call - You are live (Share link, friend joins same chat)':'Audio Call - You are live'; }catch(e){ alert('Allow camera/mic for call'); endCall(); }
-};
-window.endCall=()=>{ if(localStream) localStream.getTracks().forEach(t=>t.stop()); document.getElementById('callScreen').style.display='none'; };
-window.toggleMute=()=>{ if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled); };
-window.toggleCam=()=>{ if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!t.enabled); };
-</script>
-</body>
-</html>
+window.nextProfile=()=>{ pi=(pi+1)%profiles.length; const p=profiles[pi];
