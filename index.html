@@ -35,10 +35,13 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border
 <div class="app">
 <div class="header"><div class="logo">My <span>Date ❤️</span></div><div id="userLabel" style="font-size:12px;">Not logged in</div></div>
 
-<!-- AUTH -->
+<!-- AUTH - PHONE NUMBER -->
 <div id="authPage" class="page active" style="padding:16px;">
 <h2>Welcome to My Date 🇬🇭</h2>
-<input id="authName" placeholder="Your name e.g. Danny"><input id="authEmail" placeholder="Email"><input id="authPass" type="password" placeholder="Password">
+<p style="font-size:13px;color:#666;">Login with your phone number</p>
+<input id="authName" placeholder="Your name e.g. Danny">
+<input id="authPhone" placeholder="Phone number e.g. 0541234567" type="tel">
+<input id="authPass" type="password" placeholder="Password (6+ characters)">
 <button class="btn-main" onclick="signUp()">Create Account</button>
 <button class="btn-main" style="background:#111;" onclick="logIn()">Login</button>
 <p id="authMsg" style="color:red;margin-top:8px;"></p>
@@ -51,7 +54,7 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border
 <div class="actions"><button onclick="nextProfile()">✕</button><button onclick="like()">❤️</button><button onclick="startChatFromProfile()">💬</button></div>
 </div>
 
-<!-- FEED - VIDEO POSTS -->
+<!-- FEED -->
 <div id="feedPage" class="page" style="padding:0 0 10px;">
 <div style="padding:14px 16px;"><h3>🎬 Video Posts</h3><input id="postCaption" placeholder="Caption... e.g. New in Accra, let's talk!"><input type="file" id="postVideo" accept="video/*"><button class="btn-main" onclick="postVideo()">Post Video</button></div>
 <div id="feedList"></div>
@@ -72,7 +75,6 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border
 <div class="bottom-nav"><button onclick="showPage('homePage')">🏠</button><button onclick="showPage('feedPage')">🎬</button><button onclick="showPage('chatPage')">💬</button><button onclick="logOut()">🚪</button></div>
 </div>
 
-<!-- CALL SCREEN -->
 <div id="callScreen"><div class="call-videos"><video id="remoteVideo" autoplay playsinline></video><video id="myVideo" autoplay muted playsinline></video></div><div style="color:#fff;text-align:center;padding:10px;" id="callStatus">Connecting...</div><div class="call-controls"><button onclick="toggleMute()">🎤</button><button onclick="toggleCam()">📹</button><button style="background:red;color:#fff;" onclick="endCall()">✕</button></div></div>
 
 <script type="module">
@@ -94,18 +96,42 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 let me = null, currentChatId = null, currentChatWith = null, mediaRecorder=null, audioChunks=[], localStream=null, peer=null, isRecording=false;
 
+function phoneToEmail(phone){
+  let p = phone.replace(/[^0-9]/g,'');
+  if(p.startsWith('233')) p = '0' + p.slice(3);
+  if(p.startsWith('+233')) p = '0' + p.slice(4);
+  return p + '@mydate.app';
+}
+function cleanPhone(phone){
+  let p = phone.replace(/[^0-9]/g,'');
+  if(p.startsWith('233')) p = '0' + p.slice(3);
+  return p;
+}
+
 window.showPage = (id)=>{ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id==='feedPage') loadFeed(); if(id==='chatPage') loadPeople(); }
 
 window.signUp = async ()=>{
-  const name=document.getElementById('authName').value.trim(), email=document.getElementById('authEmail').value.trim(), pass=document.getElementById('authPass').value;
-  if(!name||!email||!pass) return alert('Fill name, email, password');
-  try{ const u=await createUserWithEmailAndPassword(auth,email,pass); await addDoc(collection(db,'users'),{uid:u.user.uid,name,email,createdAt:serverTimestamp()}); alert('Account created! Welcome '+name); }catch(e){ document.getElementById('authMsg').innerText=e.message; }
+  const name=document.getElementById('authName').value.trim(), phone=document.getElementById('authPhone').value.trim(), pass=document.getElementById('authPass').value;
+  if(!name||!phone||!pass) return alert('Fill name, phone, password');
+  if(cleanPhone(phone).length < 10) return alert('Enter correct Ghana phone e.g. 0541234567');
+  if(pass.length < 6) return alert('Password must be 6+ characters');
+  try{ const u=await createUserWithEmailAndPassword(auth, phoneToEmail(phone), pass); await addDoc(collection(db,'users'),{uid:u.user.uid,name,phone:cleanPhone(phone),email:phoneToEmail(phone),createdAt:serverTimestamp()}); alert('Account created! Welcome '+name); }catch(e){ 
+    if(e.code==='auth/email-already-in-use') document.getElementById('authMsg').innerText='This phone number already has account. Tap Login instead.';
+    else document.getElementById('authMsg').innerText=e.message;
+  }
 };
-window.logIn = async ()=>{ try{ await signInWithEmailAndPassword(auth,document.getElementById('authEmail').value,document.getElementById('authPass').value); }catch(e){ document.getElementById('authMsg').innerText=e.message; } };
+window.logIn = async ()=>{ 
+  const phone=document.getElementById('authPhone').value.trim(), pass=document.getElementById('authPass').value;
+  if(!phone||!pass) return alert('Enter phone + password');
+  try{ await signInWithEmailAndPassword(auth, phoneToEmail(phone), pass); }catch(e){ 
+    if(e.code==='auth/invalid-credential') document.getElementById('authMsg').innerText='Wrong phone or password. If you never created account, tap Create Account first.';
+    else document.getElementById('authMsg').innerText=e.message;
+  } 
+};
 window.logOut = async ()=>{ await signOut(auth); location.reload(); };
 
 onAuthStateChanged(auth, async (user)=>{
-  if(user){ me=user; document.getElementById('userLabel').innerText=user.email; showPage('homePage'); loadPeople(); loadFeed(); }
+  if(user){ me=user; document.getElementById('userLabel').innerText=cleanPhone(user.email||''); showPage('homePage'); loadPeople(); loadFeed(); }
   else showPage('authPage');
 });
 
@@ -114,4 +140,51 @@ const profiles=[
  {name:"Efua, 23 • Madina",bio:"Foodie, Afrobeats, serious dating",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"},
  {name:"Yaw, 26 • Osu",bio:"Engineer | Gym | God first",img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800"}
 ]; let pi=0;
-window.nextProfile=()=>{ pi=(pi+1)%profiles.length; const p=profiles[pi];
+window.nextProfile=()=>{ pi=(pi+1)%profiles.length; const p=profiles[pi]; document.getElementById('profileImg').src=p.img; document.getElementById('profileName').innerText=p.name; document.getElementById('profileBio').innerText=p.bio; };
+window.like=()=>{ alert('❤️ You liked '+profiles[pi].name+'! If they like you back, chat go open.'); nextProfile(); };
+window.startChatFromProfile=()=>{ const name=profiles[pi].name; startChat('demo_'+name, name); };
+
+window.loadPeople=async ()=>{
+  const snap=await getDocs(collection(db,'users')); let html='';
+  snap.forEach(d=>{ const u=d.data(); if(u.uid!==me?.uid) html+=`<div class="chat-item" onclick="startChat('${u.uid}','${u.name}')"><img src="https://i.pravatar.cc/100?u=${u.uid}"><div><b>${u.name}</b><br><small>${u.phone||u.email}</small></div><button style="margin-left:auto;background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Chat</button></div>`; });
+  document.getElementById('peopleList').innerHTML=html||'<p style="padding:10px;">No other users yet. Share your link, let friend create account!</p>';
+  const chats=await getDocs(query(collection(db,'chats'), where('members','array-contains', me?.uid||'')));
+  let ch=''; chats.forEach(d=>{ const c=d.data(); const other=c.members.find(m=>m!==me.uid); ch+=`<div class="chat-item" onclick="startChat('${other}','${c.otherName||'Chat'}')"><img src="https://i.pravatar.cc/100?u=${other}"><div><b>${c.otherName||'Chat'}</b><br><small>Tap to continue</small></div></div>`; });
+  if(ch) document.getElementById('chatList').innerHTML=ch;
+};
+window.startChat=(uid,name)=>{
+  currentChatWith=uid; currentChatId=[me.uid,uid].sort().join('_');
+  document.getElementById('chatName').innerText=name;
+  addDoc(collection(db,'chats'),{members:[me.uid,uid],otherName:name,createdAt:serverTimestamp()}).catch(()=>{});
+  showPage('chatWindow');
+  const q=query(collection(db,'messages'), where('chatId','==',currentChatId), orderBy('createdAt','asc'));
+  onSnapshot(q,(s)=>{ const box=document.getElementById('messages'); box.innerHTML=''; s.forEach(d=>{ const m=d.data(); if(m.type==='voice'){ box.innerHTML+=`<div class="msg ${m.sender===me.uid?'me':'them'}"><audio controls src="${m.text}"></audio></div>`; } else { box.innerHTML+=`<div class="msg ${m.sender===me.uid?'me':'them'}">${m.text}</div>`; } }); box.scrollTop=box.scrollHeight; });
+};
+window.sendMsg=async ()=>{ const inp=document.getElementById('msgInput'); if(!inp.value.trim()||!currentChatId) return; await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,text:inp.value,type:'text',createdAt:serverTimestamp()}); inp.value=''; };
+
+window.toggleVoice=async ()=>{
+  if(!isRecording){ try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ const blob=new Blob(audioChunks,{type:'audio/webm'}); const reader=new FileReader(); reader.onload=async ()=>{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,text:reader.result,type:'voice',createdAt:serverTimestamp()}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRecording=true; document.getElementById('voiceBtn').innerText='⏹️'; document.getElementById('voiceBtn').style.background='red'; }catch(e){ alert('Allow microphone to send voice note'); } }
+  else { mediaRecorder.stop(); isRecording=false; document.getElementById('voiceBtn').innerText='🎤'; document.getElementById('voiceBtn').style.background=''; }
+};
+
+window.postVideo=async ()=>{
+  const file=document.getElementById('postVideo').files[0]; const cap=document.getElementById('postCaption').value;
+  if(!file) return alert('Choose a video first');
+  const reader=new FileReader(); reader.onload=async ()=>{ await addDoc(collection(db,'posts'),{author:me.email,caption:cap,video:reader.result,createdAt:serverTimestamp()}); alert('Video posted! 🎬'); loadFeed(); }; reader.readAsDataURL(file);
+};
+window.loadFeed=async ()=>{
+  const q=query(collection(db,'posts'), orderBy('createdAt','desc')); const snap=await getDocs(q); let html='';
+  snap.forEach(d=>{ const p=d.data(); html+=`<div class="post"><video controls src="${p.video}"></video><div class="post-body"><b>${p.author}</b><p>${p.caption||''}</p><button onclick="alert('❤️ Liked!')" style="border:none;background:#ff2e7e;color:#fff;padding:8px 14px;border-radius:20px;">❤️ Like</button> <button onclick="alert('Comment coming - tap Chat to talk')" style="border:none;background:#eee;padding:8px 14px;border-radius:20px;">💬 Comment</button></div></div>`; });
+  document.getElementById('feedList').innerHTML=html||'<p style="padding:0 16px;color:#888;">No videos yet. Be the first to post!</p>';
+};
+
+window.startCall=async (isVideo)=>{
+  document.getElementById('callScreen').style.display='flex'; document.getElementById('callStatus').innerText=isVideo?'Video Call - Connecting...':'Audio Call - Connecting...';
+  try{ localStream=await navigator.mediaDevices.getUserMedia({video:isVideo,audio:true}); document.getElementById('myVideo').srcObject=localStream; document.getElementById('remoteVideo').srcObject=localStream; document.getElementById('callStatus').innerText=isVideo?'Video Call - You are live (Share link, friend joins same chat)':'Audio Call - You are live'; }catch(e){ alert('Allow camera/mic for call'); endCall(); }
+};
+window.endCall=()=>{ if(localStream) localStream.getTracks().forEach(t=>t.stop()); document.getElementById('callScreen').style.display='none'; };
+window.toggleMute=()=>{ if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled); };
+window.toggleCam=()=>{ if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!t.enabled); };
+</script>
+</body>
+</html>
