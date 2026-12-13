@@ -134,8 +134,34 @@ window.logOut=async ()=>{ await setOnline(false); await signOut(auth); location.
 onAuthStateChanged(auth, async (user)=>{ if(user){ me=user; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',user.uid))); snap.forEach(d=>{ const u=d.data(); setMyName(u.name); myBalance=u.balance||0; myPin=u.walletPin||''; myAcct=u.acctNum||''; }); }catch(e){} const saved=localStorage.getItem('mydate_name'); if(saved) setMyName(saved); myBalance=Number(localStorage.getItem('mydate_balance')||myBalance||0); myPin=localStorage.getItem('mydate_pin')||myPin; updateWalletUI(); loadTx(); await setOnline(true); showPage('homePage'); loadPeople(); loadFeed(); loadMyProfile(); loadFriendRequests(); } else showPage('authPage'); });
 async function saveBalanceToFirestore(){ localStorage.setItem('mydate_balance',myBalance); try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{balance:myBalance}); }); }catch(e){} }
 
-// REAL PAYSTACK TOP UP
-window.realTopUp=()=>{ const amt=Number(document.getElementById('topUpAmount').value); const momo=document.getElementById('topUpMomo').value; if(!amt||amt<=0) return toast('Enter amount'); closeModals(); try{ let handler = PaystackPop.setup({ key: PAYSTACK_KEY, email: (myName||'user').replace(/ /g,'')+"@mydate.app", amount: amt*100, currency: "GHS", channels: ['mobile_money','card'], metadata: { momo_number: momo, user: myName, custom_fields: [{display_name:"MoMo", variable_name:"momo", value:momo}] }, callback: async function(res){ myBalance+=amt; await saveBalanceToFirestore(); updateWalletUI(); addTx('Paystack Top Up - '+res.reference, amt, 'in'); toast('✅ Top Up Successful! '+fmt(amt)+' added. Ref: '+res.reference); showPage('walletPage'); }, onClose: function(){ toast('Payment cancelled'); } }); handler.openIframe(); }catch(e){ toast('Paystack error: '+e.message); } };
+// REAL PAYSTACK TOP UP - FIXED VERSION
+window.realTopUp=()=>{ 
+  const amt=Number(document.getElementById('topUpAmount').value); 
+  const momo=document.getElementById('topUpMomo').value; 
+  if(!amt||amt<=0) return toast('Enter amount'); 
+  closeModals(); 
+  try{ 
+    let handler = PaystackPop.setup({ 
+      key: PAYSTACK_KEY, 
+      email: (myName||'user').replace(/ /g,'')+"@mydate.app", 
+      amount: amt*100, 
+      currency: "GHS", 
+      ref: 'MYDATE-'+Math.floor(Math.random()*1000000000), 
+      channels: ['mobile_money','card'], 
+      metadata: { momo_number: momo, user: myName }, 
+      onSuccess: function(res){ 
+        myBalance+=amt; 
+        saveBalanceToFirestore(); 
+        updateWalletUI(); 
+        addTx('Paystack Top Up - '+res.reference, amt, 'in'); 
+        toast('✅ Top Up Successful! '+fmt(amt)+' added. Ref: '+res.reference); 
+        showPage('walletPage'); 
+      }, 
+      onClose: function(){ toast('Payment cancelled'); } 
+    }); 
+    handler.openIframe(); 
+  }catch(e){ toast('Paystack error: '+e.message); } 
+};
 
 // PROFILE
 window.changeProfilePic=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=async ()=>{ document.getElementById('myProfilePic').src=r.result; localStorage.setItem('mydate_pic',r.result); try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{pic:r.result}); }); }catch(e){} toast('Picture selected - tap Save'); }; r.readAsDataURL(f); };
