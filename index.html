@@ -97,7 +97,7 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 
 <div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 Enter Wallet PIN</h3><p id="pinDesc" style="font-size:13px;color:#666;"></p><input id="pinInput" type="password" placeholder="Enter your 4-digit Wallet PIN" maxlength="4" inputmode="numeric" style="font-size:24px;text-align:center;letter-spacing:10px;"><button class="btn-main" onclick="confirmPin()">Confirm & Pay ✅</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Cancel</button><p style="font-size:11px;color:#999;text-align:center;margin-top:8px;">This is your My Date Wallet PIN, NOT your real MTN PIN.</p></div></div>
 
-<div id="topUpModal" class="modal"><div class="modal-box"><h3>➕ Top Up Wallet - Real Paystack</h3><p style="font-size:13px;color:#666;">Paystack go open. Choose Mobile Money, put your MoMo number, approve for your phone. <b>Test Mode:</b> use test MoMo.</p><input id="topUpAmount" type="number" placeholder="Amount e.g. 10"><input id="topUpMomo" placeholder="Your MoMo number e.g. 0541234567"><button class="btn-main" onclick="realTopUp()">Pay with Paystack →</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><p style="font-size:11px;color:#999;">Test Mode: No real money go comot yet. When you get Live key, change am to pk_live_...</p></div></div>
+<div id="topUpModal" class="modal"><div class="modal-box"><h3>➕ Top Up Wallet - Real Paystack</h3><p style="font-size:13px;color:#666;">Paystack go open. Choose Mobile Money, put your MoMo number, approve for your phone. <b>Test Mode:</b> use test MoMo.</p><input id="topUpAmount" type="number" placeholder="Amount e.g. 10"><input id="topUpMomo" placeholder="Your MoMo number e.g. 0541234567"><button class="btn-main" onclick="realTopUp()">Pay with Paystack →</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><p style="font-size:11px;color:#999;">If balance no show after Paystack success, tap "Check My Payment" below.</p><button class="btn-main" style="background:#00c853;" onclick="checkPendingPayment()">✅ Check My Payment - Add Balance</button></div></div>
 
 <div id="withdrawModal" class="modal"><div class="modal-box"><h3>⬇️ Withdraw Money</h3><p id="withdrawBal" style="font-size:13px;"></p><input id="withdrawAmount" type="number" placeholder="Amount to withdraw e.g. 50"><select id="withdrawMethod"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Bank Account</option></select><input id="withdrawAcct" placeholder="Account to receive e.g. 0541234567"><button class="btn-main" onclick="doWithdrawStep1()">Continue → Enter PIN</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><p style="font-size:11px;color:#999;">Withdraw request go come to you (owner) - you go pay them from Paystack dashboard for now.</p></div></div>
 
@@ -115,9 +115,9 @@ const firebaseConfig = { apiKey: "AIzaSyD5HTONyWdZW1ugvErR8lTcHWzWoiCinYk", auth
 const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
 const PAYSTACK_KEY = "pk_test_ff67497ad6c77a992c255aebe97bee4a467d7817";
 let me=null, myName='You', currentChatId=null, currentChatName='Chat', currentChatUid=null, mediaRecorder=null, audioChunks=[], localStream=null, isRecording=false, unsubMsg=null;
-let myBalance=0, myPin='', myAcct='', pendingAction=null, selectedGift=null;
+let myBalance=Number(localStorage.getItem('mydate_balance')||0), myPin='', myAcct='', pendingAction=null, selectedGift=null;
 const GIFTS=[ {name:'Please',emoji:'🙏',price:5},{name:'Buy Coffee',emoji:'☕',price:20},{name:'Rose',emoji:'🌹',price:30},{name:'Teddy Bear',emoji:'🧸',price:150},{name:'Bag',emoji:'👜',price:250},{name:'Promise Ring',emoji:'💍',price:400},{name:'Shoe',emoji:'👟',price:350},{name:'Slippers',emoji:'🩴',price:80},{name:'Belt',emoji:'👔',price:120},{name:'Phone',emoji:'📱',price:1500} ];
-function toast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',3000); }
+function toast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',4000); }
 window.toast=toast;
 function phoneToEmail(p){ p=p.replace(/[^0-9]/g,''); if(p.startsWith('233')) p='0'+p.slice(3); return p+'@mydate.app'; }
 function cleanPhone(p){ p=(p||'').replace(/[^0-9]/g,''); if(p.startsWith('233')) p='0'+p.slice(3); return p; }
@@ -131,14 +131,16 @@ async function setOnline(on){ if(!me) return; try{ const snap=await getDocs(quer
 window.signUp=async ()=>{ const name=document.getElementById('authName').value.trim(), phone=document.getElementById('authPhone').value.trim(), pass=document.getElementById('authPass').value; if(!name||!phone||!pass) return toast('Fill name, phone, password'); if(pass.length<6) return toast('Password must be 6+'); try{ const u=await createUserWithEmailAndPassword(auth, phoneToEmail(phone), pass); await addDoc(collection(db,'users'),{uid:u.user.uid,name,phone:cleanPhone(phone),online:true,balance:0,createdAt:serverTimestamp()}); setMyName(name); toast('Welcome '+name+'!'); }catch(e){ document.getElementById('authMsg').innerText=e.message; } };
 window.logIn=async ()=>{ const phone=document.getElementById('authPhone').value.trim(), pass=document.getElementById('authPass').value, name=document.getElementById('authName').value.trim(); if(!phone||!pass) return toast('Enter phone + password'); try{ await signInWithEmailAndPassword(auth, phoneToEmail(phone), pass); if(name) setMyName(name); }catch(e){ document.getElementById('authMsg').innerText='Wrong phone or password.'; } };
 window.logOut=async ()=>{ await setOnline(false); await signOut(auth); location.reload(); };
-onAuthStateChanged(auth, async (user)=>{ if(user){ me=user; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',user.uid))); snap.forEach(d=>{ const u=d.data(); setMyName(u.name); myBalance=u.balance||0; myPin=u.walletPin||''; myAcct=u.acctNum||''; }); }catch(e){} const saved=localStorage.getItem('mydate_name'); if(saved) setMyName(saved); myBalance=Number(localStorage.getItem('mydate_balance')||myBalance||0); myPin=localStorage.getItem('mydate_pin')||myPin; updateWalletUI(); loadTx(); await setOnline(true); showPage('homePage'); loadPeople(); loadFeed(); loadMyProfile(); loadFriendRequests(); } else showPage('authPage'); });
-async function saveBalanceToFirestore(){ localStorage.setItem('mydate_balance',myBalance); try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{balance:myBalance}); }); }catch(e){} }
+onAuthStateChanged(auth, async (user)=>{ if(user){ me=user; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',user.uid))); snap.forEach(d=>{ const u=d.data(); setMyName(u.name); myPin=u.walletPin||''; myAcct=u.acctNum||''; const saved=Number(localStorage.getItem('mydate_balance')||0); const fireBal=Number(u.balance||0); myBalance=Math.max(saved, fireBal); }); }catch(e){} const saved2=localStorage.getItem('mydate_name'); if(saved2) setMyName(saved2); myPin=localStorage.getItem('mydate_pin')||myPin; updateWalletUI(); loadTx(); await setOnline(true); showPage('homePage'); loadPeople(); loadFeed(); loadMyProfile(); loadFriendRequests(); } else showPage('authPage'); });
+async function saveBalanceToFirestore(){ localStorage.setItem('mydate_balance',myBalance); if(!me) return; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{balance:myBalance}); }); }catch(e){} }
+function creditBalance(amt, ref){ myBalance+=amt; localStorage.setItem('mydate_balance', myBalance); saveBalanceToFirestore(); updateWalletUI(); addTx('Paystack Top Up - '+(ref||''), amt, 'in'); toast('✅ Top Up Successful! '+fmt(amt)+' added.'); showPage('walletPage'); }
 
-// REAL PAYSTACK TOP UP - FIXED VERSION
+// REAL PAYSTACK TOP UP - FIXED + FALLBACK
 window.realTopUp=()=>{ 
   const amt=Number(document.getElementById('topUpAmount').value); 
   const momo=document.getElementById('topUpMomo').value; 
   if(!amt||amt<=0) return toast('Enter amount'); 
+  localStorage.setItem('mydate_pending_topup', amt);
   closeModals(); 
   try{ 
     let handler = PaystackPop.setup({ 
@@ -149,19 +151,14 @@ window.realTopUp=()=>{
       ref: 'MYDATE-'+Math.floor(Math.random()*1000000000), 
       channels: ['mobile_money','card'], 
       metadata: { momo_number: momo, user: myName }, 
-      onSuccess: function(res){ 
-        myBalance+=amt; 
-        saveBalanceToFirestore(); 
-        updateWalletUI(); 
-        addTx('Paystack Top Up - '+res.reference, amt, 'in'); 
-        toast('✅ Top Up Successful! '+fmt(amt)+' added. Ref: '+res.reference); 
-        showPage('walletPage'); 
-      }, 
-      onClose: function(){ toast('Payment cancelled'); } 
+      callback: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); },
+      onSuccess: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); }, 
+      onClose: function(){ toast('Paystack closed. If you paid, tap Top Up > Check My Payment'); } 
     }); 
     handler.openIframe(); 
   }catch(e){ toast('Paystack error: '+e.message); } 
 };
+window.checkPendingPayment=()=>{ const amt=Number(localStorage.getItem('mydate_pending_topup')||0); if(!amt) return toast('No pending payment. Do Top Up again.'); const already=confirm('Did Paystack show SUCCESS for GH₵ '+amt+'? Tap OK if YES, Cancel if NO.'); if(!already) return toast('Pay again with Paystack'); creditBalance(amt, 'MANUAL-CHECK'); localStorage.removeItem('mydate_pending_topup'); closeModals(); };
 
 // PROFILE
 window.changeProfilePic=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=async ()=>{ document.getElementById('myProfilePic').src=r.result; localStorage.setItem('mydate_pic',r.result); try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{pic:r.result}); }); }catch(e){} toast('Picture selected - tap Save'); }; r.readAsDataURL(f); };
