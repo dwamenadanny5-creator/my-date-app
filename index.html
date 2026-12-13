@@ -34,6 +34,7 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 .gift-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}.gift-item{border:1px solid #eee;border-radius:14px;padding:12px;text-align:center;cursor:pointer}.gift-item b{display:block;font-size:12px}.gift-item span{font-size:11px;color:#ff9800;font-weight:800}
 .friend-card{display:flex;gap:10px;align-items:center;padding:10px 16px;border:1px solid #eee;border-radius:14px;margin:8px 16px}.friend-card img{width:48px;height:48px;border-radius:50%;object-fit:cover}
 .tx{padding:10px 16px;border-bottom:1px solid #eee;font-size:13px;display:flex;justify-content:space-between}
+.rec-btn{flex:1;padding:12px;border:none;border-radius:12px;font-weight:900;color:#fff}
 </style>
 </head>
 <body>
@@ -61,7 +62,21 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 </div>
 
 <div id="feedPage" class="page" style="padding:0 0 10px;">
-<div style="padding:14px 16px;"><h3>🎬 Video Posts</h3><input id="postCaption" placeholder="Caption..."><input type="file" id="postVideo" accept="video/*"><button class="btn-main" onclick="postVideo()">Post Video</button></div><div id="feedList"></div>
+<div style="padding:14px 16px;">
+<h3>🎬 Video Posts - TikTok Style</h3>
+<p style="font-size:12px;color:#666;">Record inside app OR choose from gallery. Like = GH₵1 to creator.</p>
+<input id="postCaption" placeholder="Caption... e.g. Accra">
+<video id="recordPreview" playsinline muted style="width:100%;height:260px;background:#000;border-radius:14px;display:none;"></video>
+<div style="display:flex;gap:8px;margin:8px 0;">
+<button class="rec-btn" style="background:#e91e63;" onclick="startRecord()">📹 Record</button>
+<button class="rec-btn" style="background:#111;" onclick="stopRecord()">⏹️ Stop</button>
+</div>
+<p id="recordStatus" style="font-size:12px;color:#e91e63;text-align:center;"></p>
+<p style="font-size:12px;text-align:center;color:#888;">OR choose from phone:</p>
+<input type="file" id="postVideo" accept="video/*">
+<button class="btn-main" onclick="postVideo()">Post Video</button>
+</div>
+<div id="feedList"></div>
 </div>
 
 <div id="chatPage" class="page">
@@ -94,29 +109,24 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 </div>
 
 <div id="giftModal" class="modal"><div class="modal-box"><h3>🎁 Send Gift to <span id="giftToName">Her</span></h3><p id="giftToAcct" style="font-size:13px;color:#ff9800;font-weight:800;"></p><p style="font-size:12px;color:#666;">Your Wallet: <b id="giftWalletBal">GH₵ 0</b> • Top Up with Paystack if low.</p><div class="gift-grid" id="giftGrid"></div><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
-
 <div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 Enter Wallet PIN</h3><p id="pinDesc" style="font-size:13px;color:#666;"></p><input id="pinInput" type="password" placeholder="Enter your 4-digit Wallet PIN" maxlength="4" inputmode="numeric" style="font-size:24px;text-align:center;letter-spacing:10px;"><button class="btn-main" onclick="confirmPin()">Confirm & Pay ✅</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Cancel</button><p style="font-size:11px;color:#999;text-align:center;margin-top:8px;">This is your My Date Wallet PIN, NOT your real MTN PIN.</p></div></div>
-
 <div id="topUpModal" class="modal"><div class="modal-box"><h3>➕ Top Up Wallet - Real Paystack</h3><p style="font-size:13px;color:#666;">Paystack go open. Choose Mobile Money, put your MoMo number, approve for your phone. <b>Test Mode:</b> use test MoMo.</p><input id="topUpAmount" type="number" placeholder="Amount e.g. 10"><input id="topUpMomo" placeholder="Your MoMo number e.g. 0541234567"><button class="btn-main" onclick="realTopUp()">Pay with Paystack →</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><p style="font-size:11px;color:#999;">If balance no show after Paystack success, tap "Check My Payment" below.</p><button class="btn-main" style="background:#00c853;" onclick="checkPendingPayment()">✅ Check My Payment - Add Balance</button></div></div>
-
-<div id="withdrawModal" class="modal"><div class="modal-box"><h3>⬇️ Withdraw Money</h3><p id="withdrawBal" style="font-size:13px;"></p><input id="withdrawAmount" type="number" placeholder="Amount to withdraw e.g. 50"><select id="withdrawMethod"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Bank Account</option></select><input id="withdrawAcct" placeholder="Account to receive e.g. 0541234567"><button class="btn-main" onclick="doWithdrawStep1()">Continue → Enter PIN</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><p style="font-size:11px;color:#999;">Withdraw request go come to you (owner) - you go pay them from Paystack dashboard for now.</p></div></div>
-
+<div id="withdrawModal" class="modal"><div class="modal-box"><h3>⬇️ Withdraw Money</h3><p id="withdrawBal" style="font-size:13px;"></p><input id="withdrawAmount" type="number" placeholder="Amount to withdraw e.g. 50"><select id="withdrawMethod"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Bank Account</option></select><input id="withdrawAcct" placeholder="Account to receive e.g. 0541234567"><button class="btn-main" onclick="doWithdrawStep1()">Continue → Enter PIN</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
 <div id="sendMoneyModal" class="modal"><div class="modal-box"><h3>💸 Send Money to Friend</h3><input id="sendToName" placeholder="Friend name"><input id="sendAmount" type="number" placeholder="Amount e.g. 50"><input id="sendNote" placeholder="Note e.g. For transport"><button class="btn-main" onclick="doSendMoneyStep1()">Continue → Enter PIN</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
-
 <div id="dateModal" class="modal"><div class="modal-box"><h3>💌 Take Me Out / Meet Me</h3><select id="dateType"><option>Take Me Out - Dinner Date 🍽️</option><option>Meet Me There - Coffee ☕</option><option>Meet Me There - Beach / Walk 🏖️</option><option>Take Me Out - Movie 🎬</option><option>Take Me Out - Shopping 🛍️</option></select><input id="datePlace" placeholder="Where? e.g. Accra Mall"><input id="dateWhen" placeholder="When? e.g. Saturday 5pm"><input id="dateNote" placeholder="Note e.g. I will pay transport"><button class="btn-main" onclick="sendDateRequest()">Send Date Request 💌</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
-
 <div id="callScreen"><div class="call-videos"><video id="remoteVideo" autoplay playsinline></video><video id="myVideo" autoplay muted playsinline></video></div><div style="color:#fff;text-align:center;padding:10px;" id="callStatus">Connecting...</div><div class="call-controls"><button onclick="toggleMute()">🎤</button><button onclick="toggleCam()">📹</button><button style="background:red;color:#fff;" onclick="endCall()">✕</button></div></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, where, getDocs, updateDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, where, getDocs, updateDoc, doc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const firebaseConfig = { apiKey: "AIzaSyD5HTONyWdZW1ugvErR8lTcHWzWoiCinYk", authDomain: "my-date-c48d5.firebaseapp.com", projectId: "my-date-c48d5", storageBucket: "my-date-c48d5.firebasestorage.app", messagingSenderId: "433392765900", appId: "1:433392765900:web:8b2c9d9fcfc2c6ace2eb69", measurementId: "G-E0BVBR2EX8" };
 const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app); const storage = getStorage(app);
 const PAYSTACK_KEY = "pk_test_ff67497ad6c77a992c255aebe97bee4a467d7817";
 let me=null, myName='You', currentChatId=null, currentChatName='Chat', currentChatUid=null, mediaRecorder=null, audioChunks=[], localStream=null, isRecording=false, unsubMsg=null;
 let myBalance=Number(localStorage.getItem('mydate_balance')||0), myPin='', myAcct='', pendingAction=null, selectedGift=null;
+let recStream=null, recRecorder=null, recChunks=[], recordedBlob=null, isRec=false;
 const GIFTS=[ {name:'Please',emoji:'🙏',price:5},{name:'Buy Coffee',emoji:'☕',price:20},{name:'Rose',emoji:'🌹',price:30},{name:'Teddy Bear',emoji:'🧸',price:150},{name:'Bag',emoji:'👜',price:250},{name:'Promise Ring',emoji:'💍',price:400},{name:'Shoe',emoji:'👟',price:350},{name:'Slippers',emoji:'🩴',price:80},{name:'Belt',emoji:'👔',price:120},{name:'Phone',emoji:'📱',price:1500} ];
 function toast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',4000); }
 window.toast=toast;
@@ -135,28 +145,7 @@ window.logOut=async ()=>{ await setOnline(false); await signOut(auth); location.
 onAuthStateChanged(auth, async (user)=>{ if(user){ me=user; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',user.uid))); snap.forEach(d=>{ const u=d.data(); setMyName(u.name); myPin=u.walletPin||''; myAcct=u.acctNum||''; const saved=Number(localStorage.getItem('mydate_balance')||0); const fireBal=Number(u.balance||0); myBalance=Math.max(saved, fireBal); }); }catch(e){} const saved2=localStorage.getItem('mydate_name'); if(saved2) setMyName(saved2); myPin=localStorage.getItem('mydate_pin')||myPin; updateWalletUI(); loadTx(); await setOnline(true); showPage('homePage'); loadPeople(); loadFeed(); loadMyProfile(); loadFriendRequests(); } else showPage('authPage'); });
 async function saveBalanceToFirestore(){ localStorage.setItem('mydate_balance',myBalance); if(!me) return; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{balance:myBalance}); }); }catch(e){} }
 function creditBalance(amt, ref){ myBalance+=amt; localStorage.setItem('mydate_balance', myBalance); saveBalanceToFirestore(); updateWalletUI(); addTx('Paystack Top Up - '+(ref||''), amt, 'in'); toast('✅ Top Up Successful! '+fmt(amt)+' added.'); showPage('walletPage'); }
-window.realTopUp=()=>{ 
-  const amt=Number(document.getElementById('topUpAmount').value); 
-  const momo=document.getElementById('topUpMomo').value; 
-  if(!amt||amt<=0) return toast('Enter amount'); 
-  localStorage.setItem('mydate_pending_topup', amt);
-  closeModals(); 
-  try{ 
-    let handler = PaystackPop.setup({ 
-      key: PAYSTACK_KEY, 
-      email: (myName||'user').replace(/ /g,'')+"@mydate.app", 
-      amount: amt*100, 
-      currency: "GHS", 
-      ref: 'MYDATE-'+Math.floor(Math.random()*1000000000), 
-      channels: ['mobile_money','card'], 
-      metadata: { momo_number: momo, user: myName }, 
-      callback: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); },
-      onSuccess: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); }, 
-      onClose: function(){ toast('Paystack closed. If you paid, tap Top Up > Check My Payment'); } 
-    }); 
-    handler.openIframe(); 
-  }catch(e){ toast('Paystack error: '+e.message); } 
-};
+window.realTopUp=()=>{ const amt=Number(document.getElementById('topUpAmount').value); const momo=document.getElementById('topUpMomo').value; if(!amt||amt<=0) return toast('Enter amount'); localStorage.setItem('mydate_pending_topup', amt); closeModals(); try{ let handler = PaystackPop.setup({ key: PAYSTACK_KEY, email: (myName||'user').replace(/ /g,'')+"@mydate.app", amount: amt*100, currency: "GHS", ref: 'MYDATE-'+Math.floor(Math.random()*1000000000), channels: ['mobile_money','card'], metadata: { momo_number: momo, user: myName }, callback: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); }, onSuccess: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); }, onClose: function(){ toast('Paystack closed. If you paid, tap Top Up > Check My Payment'); } }); handler.openIframe(); }catch(e){ toast('Paystack error: '+e.message); } };
 window.checkPendingPayment=()=>{ const amt=Number(localStorage.getItem('mydate_pending_topup')||0); if(!amt) return toast('No pending payment. Do Top Up again.'); const already=confirm('Did Paystack show SUCCESS for GH₵ '+amt+'? Tap OK if YES, Cancel if NO.'); if(!already) return toast('Pay again with Paystack'); creditBalance(amt, 'MANUAL-CHECK'); localStorage.removeItem('mydate_pending_topup'); closeModals(); };
 window.changeProfilePic=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=async ()=>{ document.getElementById('myProfilePic').src=r.result; localStorage.setItem('mydate_pic',r.result); try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{pic:r.result}); }); }catch(e){} toast('Picture selected - tap Save'); }; r.readAsDataURL(f); };
 window.saveProfile=()=>{ const name=document.getElementById('myNameInput').value.trim(), age=document.getElementById('myAgeInput').value, loc=document.getElementById('myLocationInput').value.trim(), status=document.getElementById('myStatusInput').value.trim(), pic=document.getElementById('myProfilePic').src, payMethod=document.getElementById('payMethod').value, acctName=document.getElementById('acctNameInput').value.trim(), acctNum=document.getElementById('acctNumInput').value.trim(), pin=document.getElementById('walletPinInput').value.trim(); if(pin){ if(pin.length!==4) return toast('PIN must be 4 digits'); myPin=pin; localStorage.setItem('mydate_pin',pin); } localStorage.setItem('mydate_profile',JSON.stringify({name,age,loc,status,pic,payMethod,acctName,acctNum})); if(name) setMyName(name); myAcct=acctNum; updateWalletUI(); (async()=>{ try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{name:name||myName,age,loc,status,pic,payMethod,acctName,acctNum,walletPin:myPin}); }); }catch(e){} })(); toast('Profile + Account + PIN saved! 💰'); loadMyProfile(); };
@@ -189,6 +178,7 @@ window.confirmPin=async ()=>{ const entered=document.getElementById('pinInput').
  if(a.type==='withdraw'){ myBalance-=a.amount; await saveBalanceToFirestore(); updateWalletUI(); addTx(`Withdraw to ${a.method} ${a.acct}`,a.amount,'out'); toast(`✅ Withdraw request sent! ${fmt(a.amount)} go come to ${a.acct} soon.`); }
  if(a.type==='sendmoney'){ myBalance-=a.amount; await saveBalanceToFirestore(); updateWalletUI(); addTx(`Sent to ${a.to} - ${a.note||''}`,a.amount,'out'); toast(`✅ Sent ${fmt(a.amount)} to ${a.to}!`); }
  if(a.type==='gift'){ const g=a.gift, toName=a.toName; myBalance-=g.price; await saveBalanceToFirestore(); updateWalletUI(); addTx(`Gift: ${g.emoji} ${g.name} to ${toName}`,g.price,'out'); toast(`🎁 Gift sent! ${g.emoji} ${g.name} to ${toName}`); if(currentChatId){ try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text:`🎁 <b>${myName} sent you a gift!</b><br><span style="font-size:32px;">${g.emoji}</span><br><b>${g.name}</b> - ${fmt(g.price)}<br><small>Paid via Wallet ✅</small>`,type:'gift',createdAt:serverTimestamp()}); }catch(e){} } }
+ if(a.type==='paidLike'){ await doPaidLike(a.postId, a.authorUid, a.authorName, a.btn); }
 };
 window.openGiftModal=()=>{ const p=getCurrentList()[pi%getCurrentList().length]; openGiftFor(p.uid||'demo_'+p.name, p.name); };
 window.openGiftFor=(uid,name)=>{ const list=getCurrentList(); const p=list.find(x=>x.uid===uid)||list[pi%list.length]||{name}; document.getElementById('giftToName').innerText=name; document.getElementById('giftToAcct').innerText=p.acctNum?`Receiver: ${p.payMethod||'MoMo'} - ${p.acctNum} (${p.acctName||name})`:'No account yet'; updateWalletUI(); document.getElementById('giftGrid').innerHTML=GIFTS.map((g,i)=>`<div class="gift-item" onclick="chooseGift(${i})"><div style="font-size:36px;">${g.emoji}</div><b>${g.name}</b><span>${fmt(g.price)}</span></div>`).join(''); document.getElementById('giftModal').classList.add('open'); };
@@ -200,30 +190,74 @@ function addMsgToScreen(text,sender,type,senderName){ const box=document.getElem
 window.startChat=(uid,name)=>{ currentChatUid=uid; currentChatName=name; currentChatId=[me.uid,uid].sort().join('_'); document.getElementById('chatName').innerText=name; document.getElementById('chatAvatar').src='https://i.pravatar.cc/100?u='+uid; document.getElementById('messages').innerHTML='<p style="color:#888;text-align:center;">No messages yet</p>'; showPage('chatWindow'); if(unsubMsg) unsubMsg(); const q=query(collection(db,'messages'), where('chatId','==',currentChatId), orderBy('createdAt','asc')); unsubMsg=onSnapshot(q,(s)=>{ const box=document.getElementById('messages'); box.innerHTML=''; if(s.empty){ box.innerHTML='<p style="color:#888;text-align:center;">No messages yet - say Hi 👋</p>'; return; } s.forEach(d=>{ const m=d.data(); addMsgToScreen(m.text,m.sender,m.type,m.senderName); }); }); };
 window.sendMsg=async ()=>{ const inp=document.getElementById('msgInput'); const text=inp.value.trim(); if(!text||!currentChatId) return; inp.value=''; addMsgToScreen(text, me.uid, 'text', myName); try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text,type:'text',createdAt:serverTimestamp()}); }catch(e){ toast('Check Firestore Rules'); } };
 window.toggleVoice=async ()=>{ if(!isRecording){ try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ const blob=new Blob(audioChunks,{type:'audio/webm'}); const reader=new FileReader(); reader.onload=async ()=>{ addMsgToScreen(reader.result,me.uid,'voice',myName); await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text:reader.result,type:'voice',createdAt:serverTimestamp()}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRecording=true; document.getElementById('voiceBtn').innerText='⏹️'; }catch(e){ toast('Allow microphone'); } } else { mediaRecorder.stop(); isRecording=false; document.getElementById('voiceBtn').innerText='🎤'; } };
+
+// TIKTOK CAMERA RECORD
+window.startRecord=async ()=>{
+  try{
+    if(!me) return toast('Login first');
+    recStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:true});
+    const prev=document.getElementById('recordPreview'); prev.style.display='block'; prev.srcObject=recStream; prev.play();
+    recChunks=[]; recordedBlob=null;
+    recRecorder = new MediaRecorder(recStream, {mimeType:'video/webm'});
+    recRecorder.ondataavailable=e=>{ if(e.data.size>0) recChunks.push(e.data); };
+    recRecorder.onstop=()=>{
+      recordedBlob = new Blob(recChunks, {type:'video/webm'});
+      prev.srcObject=null; prev.src=URL.createObjectURL(recordedBlob); prev.controls=true; prev.muted=false;
+      document.getElementById('recordStatus').innerText='✅ Video recorded! Tap Post Video to upload.';
+      toast('Recorded! Tap Post Video');
+    };
+    recRecorder.start(); isRec=true;
+    document.getElementById('recordStatus').innerText='🔴 Recording... Tap Stop when done';
+  }catch(e){ toast('Allow camera + mic: '+e.message); }
+};
+window.stopRecord=()=>{
+  if(!isRec) return toast('Tap Record first');
+  try{ recRecorder.stop(); recStream.getTracks().forEach(t=>t.stop()); isRec=false; document.getElementById('recordStatus').innerText='Processing...'; }catch(e){}
+};
+
+// POST VIDEO TO STORAGE
 window.postVideo=async ()=>{
-  const file=document.getElementById('postVideo').files[0];
+  const fileInput=document.getElementById('postVideo');
+  const file=fileInput.files[0];
   const cap=document.getElementById('postCaption').value;
-  if(!file) return toast('Choose a video first');
-  if(file.size > 50*1024*1024) return toast('Video too big! Use video under 50MB');
+  let uploadFile = recordedBlob ? new File([recordedBlob], 'recorded_'+Date.now()+'.webm', {type:'video/webm'}) : file;
+  if(!uploadFile) return toast('Record a video OR choose a video first');
+  if(uploadFile.size > 50*1024*1024) return toast('Video too big! Use video under 50MB');
   if(!me) return toast('Login first');
   try{
     toast('Uploading video... wait ⏳');
-    const fileName = 'videos/'+me.uid+'_'+Date.now()+'_'+file.name;
+    const fileName = 'videos/'+me.uid+'_'+Date.now()+'_'+uploadFile.name;
     const storageRef = ref(storage, fileName);
-    await uploadBytes(storageRef, file);
+    await uploadBytes(storageRef, uploadFile);
     const url = await getDownloadURL(storageRef);
-    await addDoc(collection(db,'posts'),{author:myName,authorUid:me.uid,caption:cap,video:url,createdAt:serverTimestamp()});
-    document.getElementById('postCaption').value='';
-    document.getElementById('postVideo').value='';
+    await addDoc(collection(db,'posts'),{author:myName,authorUid:me.uid,caption:cap,video:url,likes:0,createdAt:serverTimestamp()});
+    document.getElementById('postCaption').value=''; fileInput.value=''; recordedBlob=null;
+    document.getElementById('recordPreview').style.display='none'; document.getElementById('recordStatus').innerText='';
     toast('Video posted! 🎬');
     loadFeed();
-  }catch(e){
-    console.log(e);
-    toast('Upload failed: '+e.message+' - Check Firebase Storage Rules');
-  }
+  }catch(e){ console.log(e); toast('Upload failed: '+e.message+' - Turn ON Storage in Firebase'); }
 };
-let postLikes={}; window.likePost=(id,btn)=>{ postLikes[id]=(postLikes[id]||0)+1; btn.innerText='❤️ '+postLikes[id]; }; window.followPost=(name,btn)=>{ btn.innerText=btn.innerText.includes('Following')?'➕ Follow':'✓ Following'; };
-window.loadFeed=async ()=>{ try{ const q=query(collection(db,'posts'), orderBy('createdAt','desc')); const snap=await getDocs(q); let html=''; let i=0; snap.forEach(d=>{ const p=d.data(); const id='post'+(i++); html+=`<div class="post"><video controls preload="metadata" src="${p.video}"></video><div class="post-body"><b>${p.author||'User'}</b><p>${p.caption||''}</p><button onclick="likePost('${id}',this)" style="border:none;background:#ff2e7e;color:#fff;padding:8px 14px;border-radius:20px;">❤️ Like</button></div></div>`; }); document.getElementById('feedList').innerHTML=html||'<p style="padding:0 16px;color:#888;">No videos yet.</p>'; }catch(e){ document.getElementById('feedList').innerHTML='<p style="padding:0 16px;color:red;">Feed error: '+e.message+'</p>'; } };
+
+// PAID LIKE - GH1 TO CREATOR
+window.likePost=async (postId, authorUid, authorName, btn)=>{
+  if(!me) return toast('Login first');
+  if(authorUid===me.uid) return toast('You cannot pay yourself for like');
+  if(myBalance < 1) return toast('Not enough balance. Top Up GH₵1+ first!');
+  if(!confirm('Like this video? GH₵1 go comot from your wallet go to '+authorName)) return;
+  pendingAction={type:'paidLike', postId, authorUid, authorName, btn};
+  askPin('Like = GH₵1 to '+authorName+'. Enter Wallet PIN.', pendingAction);
+};
+async function doPaidLike(postId, authorUid, authorName, btn){
+  try{
+    myBalance -= 1; await saveBalanceToFirestore(); updateWalletUI(); addTx('Paid Like GH₵1 to '+authorName, 1, 'out');
+    await updateDoc(doc(db,'posts',postId), {likes: increment(1)});
+    try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',authorUid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id), {balance: increment(1)}); }); }catch(e){}
+    toast('❤️ Liked! GH₵1 sent to '+authorName);
+    loadFeed();
+  }catch(e){ toast('Like failed: '+e.message); }
+}
+window.followPost=(name,btn)=>{ btn.innerText=btn.innerText.includes('Following')?'➕ Follow':'✓ Following'; };
+window.loadFeed=async ()=>{ try{ const q=query(collection(db,'posts'), orderBy('createdAt','desc')); const snap=await getDocs(q); let html=''; snap.forEach(d=>{ const p=d.data(); const pid=d.id; const safeName=(p.author||'User').replace(/'/g,""); html+=`<div class="post"><video controls preload="metadata" src="${p.video}"></video><div class="post-body"><b>${p.author||'User'}</b><p>${p.caption||''}</p><p style="font-size:12px;color:#888;">❤️ ${p.likes||0} paid likes • GH₵${p.likes||0} earned</p><button onclick="likePost('${pid}','${p.authorUid||''}','${safeName}',this)" style="border:none;background:#ff2e7e;color:#fff;padding:10px 16px;border-radius:20px;font-weight:900;">❤️ Like - GH₵1</button></div></div>`; }); document.getElementById('feedList').innerHTML=html||'<p style="padding:0 16px;color:#888;">No videos yet. Record your first one!</p>'; }catch(e){ document.getElementById('feedList').innerHTML='<p style="padding:0 16px;color:red;">Feed error: '+e.message+'</p>'; } };
 window.startCall=async (isVideo)=>{ document.getElementById('callScreen').style.display='flex'; document.getElementById('callStatus').innerText=isVideo?'Video Call - Connecting...':'Audio Call - Connecting...'; try{ localStream=await navigator.mediaDevices.getUserMedia({video:isVideo,audio:true}); document.getElementById('myVideo').srcObject=localStream; document.getElementById('remoteVideo').srcObject=localStream; document.getElementById('callStatus').innerText='You are live'; }catch(e){ toast('Allow camera/mic'); endCall(); } };
 window.endCall=()=>{ if(localStream) localStream.getTracks().forEach(t=>t.stop()); document.getElementById('callScreen').style.display='none'; };
 window.toggleMute=()=>{ if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled); };
