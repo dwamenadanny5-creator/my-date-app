@@ -41,26 +41,22 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 <div class="app">
 <div class="header"><div class="logo">My <span>Date ❤️</span></div><div id="userLabel" style="font-size:13px;font-weight:700;">Hi 👋</div></div>
 <div id="toast"></div>
-
 <div id="authPage" class="page active" style="padding:16px;">
 <h2>Welcome to My Date 🇬🇭</h2><p style="font-size:13px;color:#666;">Login with your phone number</p>
 <input id="authName" placeholder="Your name e.g. Danny"><input id="authPhone" placeholder="Phone number e.g. 0541234567" type="tel"><input id="authPass" type="password" placeholder="Password (6+ characters)">
 <button class="btn-main" onclick="signUp()">Create Account</button><button class="btn-main" style="background:#111;" onclick="logIn()">Login</button><p id="authMsg" style="color:red;margin-top:8px;"></p>
 </div>
-
 <div id="homePage" class="page">
 <div class="wallet-card"><small>👛 My Wallet Balance</small><h1 id="homeBalance">GH₵ 0.00</h1><p id="homeWalletName" style="font-size:12px;">Tap Wallet to Top Up with Paystack</p><div class="wallet-btns"><button style="background:#fff;color:#7b2ff7;" onclick="showPage('walletPage')">👛 Wallet</button><button style="background:#ffeb3b;" onclick="openTopUp()">➕ Top Up</button><button style="background:#fff;color:#111;" onclick="openWithdraw()">⬇️ Withdraw</button></div></div>
 <p id="homeHint" style="padding:10px 16px;font-size:12px;color:#888;">Swipe to see real people</p>
 <div class="card"><img id="profileImg" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div class="card-info"><b id="profileName">Ama, 24 • East Legon</b><p id="profileBio">Love music, church and jollof | Nurse</p><p><span id="onlineText">🟢 Online</span> • <span id="homeLikes">128 likes</span></p><p id="homeAcct" style="font-size:12px;color:#ffeb3b;">💰 MoMo: 0541234567</p></div></div>
 <div class="actions"><button onclick="nextProfile()">✕</button><button class="like" onclick="like()">❤️</button><button onclick="startChatFromProfile()">💬</button><button class="gift" onclick="openGiftModal()">🎁 Gift</button><button class="dateBtn" onclick="openDateModal()">💌 Take Me Out</button><button id="followBtn" onclick="toggleFollow()">➕ Follow</button><button style="background:#7b2ff7;color:#fff;" onclick="sendFriendRequestFromProfile()">👥 Add Friend</button></div>
 </div>
-
 <div id="walletPage" class="page">
 <div class="wallet-card"><small>👛 Total Balance</small><h1 id="walletBalance">GH₵ 0.00</h1><p id="walletAcctInfo" style="font-size:12px;"></p><div class="wallet-btns"><button style="background:#fff;color:#7b2ff7;" onclick="openTopUp()">➕ Top Up</button><button style="background:#ffeb3b;" onclick="openWithdraw()">⬇️ Withdraw</button><button style="background:#fff;color:#111;" onclick="openSendMoney()">💸 Send Money</button></div></div>
 <div style="padding:10px 16px;"><h3>Recent Transactions</h3><div id="txList"><p style="color:#888;">No transactions yet. Top up to start.</p></div></div>
 <div style="padding:0 16px;"><h3>🎁 My Gifts</h3><div id="walletGifts"></div></div>
 </div>
-
 <div id="feedPage" class="page" style="padding:0 0 10px;">
 <div style="padding:14px 16px;">
 <h3>🎬 Video Posts - TikTok Style</h3>
@@ -78,13 +74,11 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 </div>
 <div id="feedList"></div>
 </div>
-
 <div id="chatPage" class="page">
 <h3 style="padding:14px 16px;">Messages</h3>
 <div style="padding:0 16px;"><h4>👥 Friend Requests</h4><div id="friendReqList"><p style="font-size:12px;color:#888;">No friend requests</p></div><h4 style="margin-top:12px;">My Friends</h4><div id="friendList"></div></div>
 <h3 style="padding:14px 16px;">People</h3><div id="peopleList"></div>
 </div>
-
 <div id="profilePage" class="page" style="padding:16px;">
 <h3>My Profile 👤</h3><img id="myProfilePic" class="profile-pic" src="https://i.pravatar.cc/200"><input type="file" id="profilePicInput" accept="image/*" onchange="changeProfilePic(event)">
 <input id="myNameInput" placeholder="Your name"><input id="myAgeInput" placeholder="Age" type="number"><input id="myLocationInput" placeholder="Location e.g. East Legon">
@@ -96,7 +90,6 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 <div style="margin-top:16px;text-align:center;border:1px solid #eee;border-radius:16px;padding:14px;"><b id="previewName">Your Name</b><p id="previewStatus" style="color:#666;font-size:13px;"></p><p id="previewAcct" style="color:#ff9800;font-weight:800;font-size:13px;"></p></div>
 <button class="btn-main" style="background:#111;" onclick="logOut()">Logout</button>
 </div>
-
 <div id="chatWindow" class="page">
 <div style="display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;"><button onclick="showPage('chatPage')" style="border:none;background:none;font-size:20px;">←</button><img id="chatAvatar" src="https://i.pravatar.cc/100" style="width:36px;height:36px;border-radius:50%;"><div><b id="chatName">Chat</b><br><small id="chatStatus" style="color:green;">Online</small></div></div>
 <div class="call-bar"><button style="background:#2e9dff;color:#fff;" onclick="startCall(true)">📹 Video Call</button><button style="background:#1a8a1a;color:#fff;" onclick="startCall(false)">📞 Audio Call</button></div>
@@ -104,10 +97,8 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 <div class="msgs" id="messages"></div>
 <div class="chat-input"><input id="msgInput" placeholder="Type message..."><button id="voiceBtn" onclick="toggleVoice()">🎤</button><button onclick="sendMsg()">Send</button></div>
 </div>
-
 <div class="bottom-nav"><button onclick="showPage('homePage')">🏠</button><button onclick="showPage('feedPage')">🎬</button><button onclick="showPage('chatPage')">💬</button><button onclick="showPage('walletPage')">👛</button><button onclick="showPage('profilePage')">👤</button></div>
 </div>
-
 <div id="giftModal" class="modal"><div class="modal-box"><h3>🎁 Send Gift to <span id="giftToName">Her</span></h3><p id="giftToAcct" style="font-size:13px;color:#ff9800;font-weight:800;"></p><p style="font-size:12px;color:#666;">Your Wallet: <b id="giftWalletBal">GH₵ 0</b> • Top Up with Paystack if low.</p><div class="gift-grid" id="giftGrid"></div><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
 <div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 Enter Wallet PIN</h3><p id="pinDesc" style="font-size:13px;color:#666;"></p><input id="pinInput" type="password" placeholder="Enter your 4-digit Wallet PIN" maxlength="4" inputmode="numeric" style="font-size:24px;text-align:center;letter-spacing:10px;"><button class="btn-main" onclick="confirmPin()">Confirm & Pay ✅</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Cancel</button><p style="font-size:11px;color:#999;text-align:center;margin-top:8px;">This is your My Date Wallet PIN, NOT your real MTN PIN.</p></div></div>
 <div id="topUpModal" class="modal"><div class="modal-box"><h3>➕ Top Up Wallet - Real Paystack</h3><p style="font-size:13px;color:#666;">Paystack go open. Choose Mobile Money, put your MoMo number, approve for your phone. <b>Test Mode:</b> use test MoMo.</p><input id="topUpAmount" type="number" placeholder="Amount e.g. 10"><input id="topUpMomo" placeholder="Your MoMo number e.g. 0541234567"><button class="btn-main" onclick="realTopUp()">Pay with Paystack →</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><p style="font-size:11px;color:#999;">If balance no show after Paystack success, tap "Check My Payment" below.</p><button class="btn-main" style="background:#00c853;" onclick="checkPendingPayment()">✅ Check My Payment - Add Balance</button></div></div>
@@ -115,7 +106,6 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 <div id="sendMoneyModal" class="modal"><div class="modal-box"><h3>💸 Send Money to Friend</h3><input id="sendToName" placeholder="Friend name"><input id="sendAmount" type="number" placeholder="Amount e.g. 50"><input id="sendNote" placeholder="Note e.g. For transport"><button class="btn-main" onclick="doSendMoneyStep1()">Continue → Enter PIN</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
 <div id="dateModal" class="modal"><div class="modal-box"><h3>💌 Take Me Out / Meet Me</h3><select id="dateType"><option>Take Me Out - Dinner Date 🍽️</option><option>Meet Me There - Coffee ☕</option><option>Meet Me There - Beach / Walk 🏖️</option><option>Take Me Out - Movie 🎬</option><option>Take Me Out - Shopping 🛍️</option></select><input id="datePlace" placeholder="Where? e.g. Accra Mall"><input id="dateWhen" placeholder="When? e.g. Saturday 5pm"><input id="dateNote" placeholder="Note e.g. I will pay transport"><button class="btn-main" onclick="sendDateRequest()">Send Date Request 💌</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
 <div id="callScreen"><div class="call-videos"><video id="remoteVideo" autoplay playsinline></video><video id="myVideo" autoplay muted playsinline></video></div><div style="color:#fff;text-align:center;padding:10px;" id="callStatus">Connecting...</div><div class="call-controls"><button onclick="toggleMute()">🎤</button><button onclick="toggleCam()">📹</button><button style="background:red;color:#fff;" onclick="endCall()">✕</button></div></div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -162,7 +152,7 @@ renderProfile();
 window.loadPeople=async ()=>{ try{ const snap=await getDocs(collection(db,'users')); let html=''; realUsers=[]; snap.forEach(d=>{ const u=d.data(); if(u.uid!==me?.uid){ realUsers.push({uid:u.uid,name:u.name,age:u.age,loc:u.loc,status:u.status,pic:u.pic,img:u.pic,likes:0,online:u.online,payMethod:u.payMethod,acctName:u.acctName,acctNum:u.acctNum,balance:u.balance||0}); const dot=u.online?'on':'off'; const txt=u.online?'🟢 Online':'⚫ Offline'; const isFriend=myFriends.includes(u.uid); html+=`<div class="chat-item"><img src="${u.pic||'https://i.pravatar.cc/100?u='+u.uid}"><span class="dot ${dot}"></span><div style="flex:1" onclick="startChat('${u.uid}','${u.name}')"><b>${u.name}</b><br><small>${txt} ${u.status?'• '+u.status:''}</small><br><small style="color:#ff9800;">💰 ${u.payMethod||'MoMo'}: ${u.acctNum||'No account'}</small></div><button onclick="openGiftFor('${u.uid}','${u.name}')" style="background:#ff9800;color:#fff;border:none;padding:8px 10px;border-radius:20px;">🎁</button><button onclick="sendFriendRequest('${u.uid}','${u.name}',this)" style="background:${isFriend?'#00c853':'#7b2ff7'};color:#fff;border:none;padding:8px 10px;border-radius:20px;">${isFriend?'✓ Friend':'👥 Add'}</button><button onclick="startChat('${u.uid}','${u.name}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 10px;border-radius:20px;">Chat</button></div>`; } }); document.getElementById('peopleList').innerHTML=html||'<p style="padding:10px;">No other users yet.</p>'; pi=0; renderProfile(); }catch(e){ document.getElementById('peopleList').innerHTML='<p>Check Firestore Rules</p>'; } };
 window.sendFriendRequestFromProfile=()=>{ const p=getCurrentList()[pi%getCurrentList().length]; if(p.uid) sendFriendRequest(p.uid,p.name,null); else toast('Demo person - add real person'); };
 window.sendFriendRequestFromChat=()=>{ if(currentChatUid) sendFriendRequest(currentChatUid,currentChatName,null); };
-window.sendFriendRequest=async (toUid,toName,btn)=>{ if(!me) return; if(toUid===me.uid) return toast('That is you'); if(myFriends.includes(toUid)) return toast('Already your friend'); try{ await addDoc(collection(db,'friendRequests'),{fromUid:me.uid,fromName:myName,toUid,toName,status:'pending',createdAt:serverTimestamp()}); toast('👥 Friend request sent to '+toName); if(btn){ btn.innerText='⏳ Sent'; btn.style.background='#999'; } }catch(e){ toast('Friend request sent to '+toName); } };
+window.sendFriendRequest=async (toUid,toName,btn)=>{ if(!me) return; if(toUid===me.uid) return toast('That is you'); if(myFriends.includes(toUid)) return toast('Already your friend'); try{ await addDoc(collection(db,'friendRequests'),{fromUid:me.uid,fromName:myName,toUid,toName,status:'pending',createdAt:serverTimestamp()}); toast('👥 Friend request sent to '+toName); if(btn){ btn.innerText='⏹️ Sent'; btn.style.background='#999'; } }catch(e){ toast('Friend request sent to '+toName); } };
 window.loadFriendRequests=async ()=>{ try{ const snap=await getDocs(query(collection(db,'friendRequests'), where('toUid','==',me.uid), where('status','==','pending'))); let html=''; snap.forEach(d=>{ const r=d.data(); html+=`<div class="friend-card"><img src="https://i.pravatar.cc/100?u=${r.fromUid}"><div style="flex:1;"><b>${r.fromName}</b><br><small>wants to be your friend</small></div><button onclick="acceptFriend('${d.id}','${r.fromUid}','${r.fromName}')" style="background:#00c853;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">Accept ✅</button><button onclick="declineFriend('${d.id}')" style="background:#999;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Remove ❌</button></div>`; }); document.getElementById('friendReqList').innerHTML=html||'<p style="font-size:12px;color:#888;">No friend requests</p>'; const snap2=await getDocs(query(collection(db,'friendRequests'), where('fromUid','==',me.uid), where('status','==','accepted'))); const snap3=await getDocs(query(collection(db,'friendRequests'), where('toUid','==',me.uid), where('status','==','accepted'))); myFriends=[]; let fhtml=''; [...snap2.docs,...snap3.docs].forEach(d=>{ const r=d.data(); const otherUid=r.fromUid===me.uid?r.toUid:r.fromUid; const otherName=r.fromUid===me.uid?r.toName:r.fromName; if(!myFriends.includes(otherUid)) myFriends.push(otherUid); fhtml+=`<div class="friend-card"><img src="https://i.pravatar.cc/100?u=${otherUid}"><div style="flex:1;"><b>${otherName}</b><br><small>✅ Friend</small></div><button onclick="removeFriend('${d.id}','${otherName}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Remove</button><button onclick="startChat('${otherUid}','${otherName}')" style="background:#111;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Chat</button></div>`; }); document.getElementById('friendList').innerHTML=fhtml||'<p style="font-size:12px;color:#888;">No friends yet.</p>'; }catch(e){} };
 window.acceptFriend=async (id,fromUid,fromName)=>{ try{ await updateDoc(doc(db,'friendRequests',id),{status:'accepted'}); }catch(e){} if(!myFriends.includes(fromUid)) myFriends.push(fromUid); toast('✅ You and '+fromName+' are now friends!'); loadFriendRequests(); loadPeople(); };
 window.declineFriend=async (id)=>{ try{ await deleteDoc(doc(db,'friendRequests',id)); }catch(e){} toast('Friend request removed'); loadFriendRequests(); };
@@ -190,8 +180,6 @@ function addMsgToScreen(text,sender,type,senderName){ const box=document.getElem
 window.startChat=(uid,name)=>{ currentChatUid=uid; currentChatName=name; currentChatId=[me.uid,uid].sort().join('_'); document.getElementById('chatName').innerText=name; document.getElementById('chatAvatar').src='https://i.pravatar.cc/100?u='+uid; document.getElementById('messages').innerHTML='<p style="color:#888;text-align:center;">No messages yet</p>'; showPage('chatWindow'); if(unsubMsg) unsubMsg(); const q=query(collection(db,'messages'), where('chatId','==',currentChatId), orderBy('createdAt','asc')); unsubMsg=onSnapshot(q,(s)=>{ const box=document.getElementById('messages'); box.innerHTML=''; if(s.empty){ box.innerHTML='<p style="color:#888;text-align:center;">No messages yet - say Hi 👋</p>'; return; } s.forEach(d=>{ const m=d.data(); addMsgToScreen(m.text,m.sender,m.type,m.senderName); }); }); };
 window.sendMsg=async ()=>{ const inp=document.getElementById('msgInput'); const text=inp.value.trim(); if(!text||!currentChatId) return; inp.value=''; addMsgToScreen(text, me.uid, 'text', myName); try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text,type:'text',createdAt:serverTimestamp()}); }catch(e){ toast('Check Firestore Rules'); } };
 window.toggleVoice=async ()=>{ if(!isRecording){ try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ const blob=new Blob(audioChunks,{type:'audio/webm'}); const reader=new FileReader(); reader.onload=async ()=>{ addMsgToScreen(reader.result,me.uid,'voice',myName); await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text:reader.result,type:'voice',createdAt:serverTimestamp()}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRecording=true; document.getElementById('voiceBtn').innerText='⏹️'; }catch(e){ toast('Allow microphone'); } } else { mediaRecorder.stop(); isRecording=false; document.getElementById('voiceBtn').innerText='🎤'; } };
-
-// TIKTOK CAMERA RECORD
 window.startRecord=async ()=>{
   try{
     if(!me) return toast('Login first');
@@ -214,8 +202,6 @@ window.stopRecord=()=>{
   if(!isRec) return toast('Tap Record first');
   try{ recRecorder.stop(); recStream.getTracks().forEach(t=>t.stop()); isRec=false; document.getElementById('recordStatus').innerText='Processing...'; }catch(e){}
 };
-
-// POST VIDEO TO STORAGE
 window.postVideo=async ()=>{
   const fileInput=document.getElementById('postVideo');
   const file=fileInput.files[0];
@@ -237,8 +223,6 @@ window.postVideo=async ()=>{
     loadFeed();
   }catch(e){ console.log(e); toast('Upload failed: '+e.message+' - Turn ON Storage in Firebase'); }
 };
-
-// PAID LIKE - GH1 TO CREATOR
 window.likePost=async (postId, authorUid, authorName, btn)=>{
   if(!me) return toast('Login first');
   if(authorUid===me.uid) return toast('You cannot pay yourself for like');
