@@ -7,8 +7,9 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f5f0f7;display:flex;justify-content:center}
 .app{width:100%;max-width:420px;min-height:100vh;background:#fff;position:relative;padding-bottom:80px}
-.header{display:flex;justify-content:space-between;padding:14px 18px;position:sticky;top:0;background:#fff;z-index:10}
+.header{display:flex;justify-content:space-between;padding:14px 18px;position:sticky;top:0;background:#fff;z-index:10;align-items:center}
 .logo{font-size:22px;font-weight:900;color:#7b2ff7}.logo span{color:#ff2e7e}
+.bell{position:relative;font-size:24px;background:none;border:none}.bell b{position:absolute;top:-6px;right:-8px;background:red;color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .page{display:none}.page.active{display:block}
 input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:12px}
 .search-box{position:relative;margin:10px 16px 0}
@@ -39,25 +40,41 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 .tx{padding:10px 16px;border-bottom:1px solid #eee;font-size:13px;display:flex;justify-content:space-between}
 .rec-btn{flex:1;padding:12px;border:none;border-radius:12px;font-weight:900;color:#fff}
 .search-result{margin:8px 16px;background:#f8f0ff;border:1px solid #e5d5ff;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center}
-.search-result img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid #eee}
+.set-row b{font-size:14px}.set-row small{color:#888;font-size:12px;display:block}
+.switch{width:48px;height:26px;background:#ccc;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}.switch.on{background:#00c853}.switch:after{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:2px;left:2px}.switch.on:after{left:24px}
+.set-btn{width:100%;text-align:left;background:#fff;border:1px solid #eee;padding:13px 16px;border-radius:12px;margin:6px 0;font-size:14px;font-weight:700}
+.blocked-item{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border:1px solid #eee;border-radius:12px;margin:6px 16px}
+.notif-item{padding:12px 16px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:flex-start}.notif-item.unread{background:#f8f0ff}
+.bday-card{background:linear-gradient(135deg,#ff9a9e,#fad0c4);margin:10px 16px;border-radius:16px;padding:14px}
+.bday-card.today{background:linear-gradient(135deg,#ff2e7e,#7b2ff7);color:#fff}
+.file-btn{display:block;text-align:center;background:#111;color:#fff;padding:14px;border-radius:12px;font-weight:900;margin:8px 0;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="header"><div class="logo">My <span>Date ❤️</span></div><div id="userLabel" style="font-size:13px;font-weight:700;">Hi 👋</div></div>
+<div class="header"><div class="logo">My <span>Date ❤️</span></div><div style="display:flex;gap:6px;align-items:center;"><button class="bell" onclick="showPage('notifPage');markAllRead()">🔔<b id="notifCount" style="display:none;">0</b></button><div id="userLabel" style="font-size:13px;font-weight:700;">Hi 👋</div></div></div>
 <div id="toast"></div>
 <div id="authPage" class="page active" style="padding:16px;">
 <h2>Welcome to My Date 🇬🇭</h2><p style="font-size:13px;color:#666;">Login with your phone number</p>
-<input id="authName" placeholder="Your name e.g. Danny"><input id="authPhone" placeholder="Phone number e.g. 0541234567" type="tel"><input id="authPass" type="password" placeholder="Password (6+ characters)">
+<input id="authName" placeholder="Your name e.g. Danny"><input id="authPhone" placeholder="Phone number e.g. 0541234567" type="tel"><input id="authPass" type="password" placeholder="Password (6+ characters)"><label style="font-size:13px;">🎂 Your Birthday (so friends can wish you)</label><input id="authBirthday" type="date">
 <button class="btn-main" onclick="signUp()">Create Account</button><button class="btn-main" style="background:#111;" onclick="logIn()">Login</button><p id="authMsg" style="color:red;margin-top:8px;"></p>
 </div>
 <div id="homePage" class="page">
+<div id="birthdayBanner"></div>
 <div class="search-box"><span>🔍</span><input id="homeSearch" oninput="searchPeople(this.value,'homeSearchResult')" placeholder="Search for someone... e.g. Ama, Efua, Yaw"></div>
 <div id="homeSearchResult"></div>
 <div class="wallet-card"><small>👛 My Wallet Balance</small><h1 id="homeBalance">GH₵ 0.00</h1><p id="homeWalletName" style="font-size:12px;">Tap Wallet to Top Up with Paystack</p><div class="wallet-btns"><button style="background:#fff;color:#7b2ff7;" onclick="showPage('walletPage')">👛 Wallet</button><button style="background:#ffeb3b;" onclick="openTopUp()">➕ Top Up</button><button style="background:#fff;color:#111;" onclick="openWithdraw()">⬇️ Withdraw</button></div></div>
 <p id="homeHint" style="padding:10px 16px;font-size:12px;color:#888;">Swipe to see real people</p>
-<div class="card"><img id="profileImg" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div class="card-info"><b id="profileName">Ama, 24 • East Legon</b><p id="profileBio">Love music, church and jollof | Nurse</p><p><span id="onlineText">🟢 Online</span> • <span id="homeLikes">128 likes</span></p><p id="homeAcct" style="font-size:12px;color:#ffeb3b;">💰 MoMo: 0541234567</p></div></div>
+<div class="card"><img id="profileImg" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div class="card-info"><b id="profileName">Ama, 24 • East Legon</b><p id="profileBio">Love music, church and jollof | Nurse</p><p><span id="onlineText">🟢 Online</span> • <span id="homeLikes">128 likes</span></p><p id="profileBirthday" style="font-size:12px;">🎂 Birthday: -</p><p id="homeAcct" style="font-size:12px;color:#ffeb3b;">💰 MoMo: ••••</p></div></div>
 <div class="actions"><button onclick="nextProfile()">✕</button><button class="like" id="homeLikeBtn" onclick="like()">❤️</button><button onclick="startChatFromProfile()">💬</button><button class="gift" onclick="openGiftModal()">🎁 Gift</button><button class="dateBtn" onclick="openDateModal()">💌 Take Me Out</button><button id="followBtn" onclick="toggleFollow()">➕ Follow</button><button style="background:#7b2ff7;color:#fff;" onclick="sendFriendRequestFromProfile()">👥 Add Friend</button></div>
+<div class="actions"><button style="background:#ff9800;color:#fff;" onclick="wishBirthdayFromProfile()">🎂 Wish Birthday</button><button style="background:#111;color:#fff;" onclick="openUserSettingsFromProfile()">⚙️ Mute / Block / Report This Person</button></div>
+<div style="padding:0 16px;"><h3>🎂 Upcoming Birthdays</h3><div id="birthdayList"><p style="font-size:13px;color:#888;">No birthdays yet - add your birthday for Profile</p></div></div>
+</div>
+<div id="notifPage" class="page">
+<h3 style="padding:14px 16px;">🔔 Notifications</h3>
+<div style="padding:0 16px;display:flex;gap:8px;"><button onclick="enableBrowserNotif()" style="flex:1;background:#111;color:#fff;border:none;padding:10px;border-radius:12px;font-weight:900;">🔔 Allow Phone Notifications</button><button onclick="clearNotifications()" style="flex:1;background:#eee;border:none;padding:10px;border-radius:12px;font-weight:900;">Clear All</button></div>
+<div id="notifList" style="margin-top:10px;"><p style="padding:0 16px;color:#888;">No notifications yet. When friend post, chat, gift you, e go show here.</p></div>
 </div>
 <div id="walletPage" class="page">
 <div class="wallet-card"><small>👛 Total Balance</small><h1 id="walletBalance">GH₵ 0.00</h1><p id="walletAcctInfo" style="font-size:12px;"></p><div class="wallet-btns"><button style="background:#fff;color:#7b2ff7;" onclick="openTopUp()">➕ Top Up</button><button style="background:#ffeb3b;" onclick="openWithdraw()">⬇️ Withdraw</button><button style="background:#fff;color:#111;" onclick="openSendMoney()">💸 Send Money</button></div></div>
@@ -66,19 +83,24 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 </div>
 <div id="feedPage" class="page" style="padding:0 0 10px;">
 <div style="padding:14px 16px;">
-<h3>🎬 Video Posts - TikTok Style</h3>
-<div class="search-box" style="margin:8px 0;"><span>🔍</span><input id="feedSearch" oninput="searchVideos(this.value)" placeholder="Search video or person... e.g. Accra, Ama, Dance"></div>
-<p style="font-size:12px;color:#666;">Record inside app OR choose from gallery. Like = GH₵1 to creator. Tap again to Unlike + refund.</p>
+<h3>🎬 Video Posts</h3>
+<div class="search-box" style="margin:8px 0;"><span>🔍</span><input id="feedSearch" oninput="searchVideos(this.value)" placeholder="Search video or person..."></div>
+<p style="font-size:12px;color:#666;">Step 1: Record OR Choose file. Step 2: See preview. Step 3: Tap Post Video.</p>
 <input id="postCaption" placeholder="Caption... e.g. Accra">
-<video id="recordPreview" playsinline muted style="width:100%;height:260px;background:#000;border-radius:14px;display:none;"></video>
+<video id="recordPreview" playsinline muted controls style="width:100%;height:260px;background:#000;border-radius:14px;display:none;"></video>
+<p id="fileNameText" style="font-size:12px;color:green;text-align:center;"></p>
 <div style="display:flex;gap:8px;margin:8px 0;">
-<button class="rec-btn" style="background:#e91e63;" onclick="startRecord()">📹 Record</button>
+<button class="rec-btn" id="recordBtn" style="background:#e91e63;" onclick="startRecord()">📹 Record</button>
 <button class="rec-btn" style="background:#111;" onclick="stopRecord()">⏹️ Stop</button>
 </div>
 <p id="recordStatus" style="font-size:12px;color:#e91e63;text-align:center;"></p>
 <p style="font-size:12px;text-align:center;color:#888;">OR choose from phone:</p>
-<input type="file" id="postVideo" accept="video/*">
-<button class="btn-main" onclick="postVideo()">Post Video</button>
+<label class="file-btn" for="postVideo">📁 TAP HERE - Choose Video From Phone</label>
+<input type="file" id="postVideo" accept="video/*" style="display:none;" onchange="handleFileSelect(event)">
+<p style="font-size:11px;color:#999;text-align:center;">If phone no show gallery, allow Files / Storage permission for Chrome.</p>
+<button class="btn-main" onclick="postVideo()">Post Video →</button>
+<p id="uploadStatus" style="font-size:12px;color:#111;text-align:center;margin-top:8px;"></p>
+<button class="btn-main" style="background:#00c853;" onclick="fixCameraPermission()">🔓 Fix Camera Permission - Tap Here</button>
 </div>
 <div id="feedList"></div>
 </div>
@@ -92,26 +114,64 @@ input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd
 <div id="profilePage" class="page" style="padding:16px;">
 <h3>My Profile 👤</h3><img id="myProfilePic" class="profile-pic" src="https://i.pravatar.cc/200"><input type="file" id="profilePicInput" accept="image/*" onchange="changeProfilePic(event)">
 <input id="myNameInput" placeholder="Your name"><input id="myAgeInput" placeholder="Age" type="number"><input id="myLocationInput" placeholder="Location e.g. East Legon">
+<label style="font-size:13px;">🎂 Your Birthday - Friends go wish you + send gift</label><input id="myBirthdayInput" type="date">
 <textarea id="myStatusInput" placeholder="Your Status / Bio" rows="3"></textarea>
 <h4>💰 Receive Gifts - Your Account</h4><select id="payMethod"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Bank Account</option></select>
 <input id="acctNameInput" placeholder="Account Name e.g. Danny Mensah"><input id="acctNumInput" placeholder="MoMo Number e.g. 0541234567">
 <label style="font-size:13px;">Set your Wallet PIN (4 digits) - for gifts & money inside app</label><input id="walletPinInput" placeholder="Set 4-digit PIN e.g. 1234" type="password" maxlength="4" inputmode="numeric">
+<p id="savedAcctNote" style="font-size:12px;color:green;display:none;">✅ Account saved & hidden for safety. Tap Edit to change.</p>
 <button class="btn-main" onclick="saveProfile()">Save Profile + Account + PIN</button>
-<div style="margin-top:16px;text-align:center;border:1px solid #eee;border-radius:16px;padding:14px;"><b id="previewName">Your Name</b><p id="previewStatus" style="color:#666;font-size:13px;"></p><p id="previewAcct" style="color:#ff9800;font-weight:800;font-size:13px;"></p></div>
+<button class="btn-main" style="background:#888;" onclick="editAccount()">✏️ Edit Account / PIN</button>
+<div style="margin-top:16px;text-align:center;border:1px solid #eee;border-radius:16px;padding:14px;"><b id="previewName">Your Name</b><p id="previewBirthday" style="color:#ff2e7e;font-size:13px;"></p><p id="previewStatus" style="color:#666;font-size:13px;"></p><p id="previewAcct" style="color:#ff9800;font-weight:800;font-size:13px;"></p></div>
 <button class="btn-main" style="background:#111;" onclick="logOut()">Logout</button>
 </div>
+<div id="settingsPage" class="page">
+<h3 style="padding:14px 16px;">⚙️ Settings</h3>
+<h4 style="padding:6px 16px;">🔔 Notifications</h4>
+<div class="set-row"><div><b>All Notifications</b><small>Alert for post, message, gift, like</small></div><div class="switch" id="swNotifAll" onclick="toggleSetting('notifAll')"></div></div>
+<div class="set-row"><div><b>New Post Alerts</b><small>Friend post video → alert you</small></div><div class="switch" id="swNotifPost" onclick="toggleSetting('notifPost')"></div></div>
+<div class="set-row"><div><b>Message Alerts</b><small>Friend send message → alert you</small></div><div class="switch" id="swNotifMsg" onclick="toggleSetting('notifMsg')"></div></div>
+<div class="set-row"><div><b>Gift / Like Alerts</b><small>Someone gift / like you → alert</small></div><div class="switch" id="swNotifGift" onclick="toggleSetting('notifGift')"></div></div>
+<div class="set-row"><div><b>Birthday Alerts</b><small>Friend birthday today → alert you</small></div><div class="switch" id="swNotifBirthday" onclick="toggleSetting('notifBirthday')"></div></div>
+<h4 style="padding:6px 16px;">🔇 Mute</h4>
+<div class="set-row"><div><b>Mute All Notifications</b><small>No toast / alert from app</small></div><div class="switch" id="swMuteAll" onclick="toggleSetting('muteAll')"></div></div>
+<h4 style="padding:12px 16px 6px;">👁️ Privacy</h4>
+<div class="set-row"><div><b>Hide My Online Status</b><small>People go see you as Offline</small></div><div class="switch" id="swHideOnline" onclick="toggleSetting('hideOnline')"></div></div>
+<div class="set-row"><div><b>Hide My Wallet Balance</b><small>Balance go show ••••</small></div><div class="switch" id="swHideBalance" onclick="toggleSetting('hideBalance')"></div></div>
+<div class="set-row"><div><b>Hide My MoMo Number</b><small>Always show masked number</small></div><div class="switch" id="swHideMomo" onclick="toggleSetting('hideMomo')"></div></div>
+<div class="set-row"><div><b>Only Friends Can Chat Me</b><small>Strangers no fit chat you</small></div><div class="switch" id="swFriendsOnly" onclick="toggleSetting('friendsOnly')"></div></div>
+<h4 style="padding:12px 16px 6px;">🚫 Blocked & Muted People</h4>
+<div id="blockedList"><p style="padding:0 16px;font-size:13px;color:#888;">No blocked person yet</p></div>
+<div id="mutedList"><p style="padding:0 16px;font-size:13px;color:#888;">No muted person yet</p></div>
+<h4 style="padding:12px 16px 6px;">⚠️ Safety</h4>
+<div style="padding:0 16px;">
+<button class="set-btn" onclick="openReportModal('','')">⚠️ Report Scam / Fake Account</button>
+<button class="set-btn" onclick="showPage('profilePage')">🔐 Change Wallet PIN</button>
+<button class="set-btn" onclick="clearAllChats()">🧹 Clear All Chats (This Phone)</button>
+<button class="set-btn" style="color:red;" onclick="logOut()">🚪 Logout</button>
+<button class="set-btn" style="color:red;" onclick="deleteAccount()">🗑️ Delete My Account</button>
+</div>
+</div>
 <div id="chatWindow" class="page">
-<div style="display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;"><button onclick="showPage('chatPage')" style="border:none;background:none;font-size:20px;">←</button><img id="chatAvatar" src="https://i.pravatar.cc/100" style="width:36px;height:36px;border-radius:50%;"><div><b id="chatName">Chat</b><br><small id="chatStatus" style="color:green;">Online</small></div></div>
+<div style="display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;"><button onclick="showPage('chatPage')" style="border:none;background:none;font-size:20px;">←</button><img id="chatAvatar" src="https://i.pravatar.cc/100" style="width:36px;height:36px;border-radius:50%;"><div><b id="chatName">Chat</b><br><small id="chatStatus" style="color:green;">Online</small></div><button onclick="openUserSettingsFromChat()" style="margin-left:auto;background:#111;color:#fff;border:none;padding:8px 12px;border-radius:20px;">⚙️</button></div>
 <div class="call-bar"><button style="background:#2e9dff;color:#fff;" onclick="startCall(true)">📹 Video Call</button><button style="background:#1a8a1a;color:#fff;" onclick="startCall(false)">📞 Audio Call</button></div>
 <div style="display:flex;gap:8px;padding:0 16px;"><button onclick="openGiftModal()" style="flex:1;background:#ff9800;color:#fff;border:none;padding:10px;border-radius:12px;font-weight:900;">🎁 Gift</button><button onclick="openDateModal()" style="flex:1;background:#00c853;color:#fff;border:none;padding:10px;border-radius:12px;font-weight:900;">💌 Take Me Out</button><button onclick="sendFriendRequestFromChat()" style="flex:1;background:#7b2ff7;color:#fff;border:none;padding:10px;border-radius:12px;font-weight:900;">👥 Add Friend</button></div>
 <div class="msgs" id="messages"></div>
 <div class="chat-input"><input id="msgInput" placeholder="Type message..."><button id="voiceBtn" onclick="toggleVoice()">🎤</button><button onclick="sendMsg()">Send</button></div>
 </div>
-<div class="bottom-nav"><button onclick="showPage('homePage')">🏠</button><button onclick="showPage('feedPage')">🎬</button><button onclick="showPage('chatPage')">💬</button><button onclick="showPage('walletPage')">👛</button><button onclick="showPage('profilePage')">👤</button></div>
+<div class="bottom-nav"><button onclick="showPage('homePage')">🏠</button><button onclick="showPage('feedPage')">🎬</button><button onclick="showPage('chatPage')">💬</button><button onclick="showPage('walletPage')">👛</button><button onclick="showPage('profilePage')">👤</button><button onclick="showPage('settingsPage')">⚙️</button></div>
 </div>
-<div id="giftModal" class="modal"><div class="modal-box"><h3>🎁 Send Gift to <span id="giftToName">Her</span></h3><p id="giftToAcct" style="font-size:13px;color:#ff9800;font-weight:800;"></p><p style="font-size:12px;color:#666;">Your Wallet: <b id="giftWalletBal">GH₵ 0</b> • Top Up with Paystack if low.</p><div class="gift-grid" id="giftGrid"></div><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
-<div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 Enter Wallet PIN</h3><p id="pinDesc" style="font-size:13px;color:#666;"></p><input id="pinInput" type="password" placeholder="Enter your 4-digit Wallet PIN" maxlength="4" inputmode="numeric" style="font-size:24px;text-align:center;letter-spacing:10px;"><button class="btn-main" onclick="confirmPin()">Confirm & Pay ✅</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Cancel</button><p style="font-size:11px;color:#999;text-align:center;margin-top:8px;">This is your My Date Wallet PIN, NOT your real MTN PIN.</p></div></div>
-<div id="topUpModal" class="modal"><div class="modal-box"><h3>➕ Top Up Wallet - Real Paystack</h3><p style="font-size:13px;color:#666;">Paystack go open. Choose Mobile Money, put your MoMo number, approve for your phone. <b>Test Mode:</b> use test MoMo.</p><input id="topUpAmount" type="number" placeholder="Amount e.g. 10"><input id="topUpMomo" placeholder="Your MoMo number e.g. 0541234567"><button class="btn-main" onclick="realTopUp()">Pay with Paystack →</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><p style="font-size:11px;color:#999;">If balance no show after Paystack success, tap "Check My Payment" below.</p><button class="btn-main" style="background:#00c853;" onclick="checkPendingPayment()">✅ Check My Payment - Add Balance</button></div></div>
+<div id="userSettingsModal" class="modal"><div class="modal-box"><h3>⚙️ <span id="usName">Person</span></h3><p id="usInfo" style="font-size:13px;color:#666;"></p>
+<button class="btn-main" style="background:#ff9800;" onclick="toggleMuteCurrent()">🔇 Mute / Unmute This Person</button>
+<button class="btn-main" style="background:#111;" onclick="toggleBlockCurrent()">🚫 Block / Unblock This Person</button>
+<button class="btn-main" style="background:#d32f2f;" onclick="openReportModal(currentUserSettingsUid, currentUserSettingsName)">⚠️ Report Scam / Fake / Rude</button>
+<button class="btn-main" style="background:#7b2ff7;" onclick="startChat(currentUserSettingsUid, currentUserSettingsName)">💬 Chat This Person</button>
+<button class="btn-main" style="background:#eee;color:#111;" onclick="closeModals()">Close</button>
+</div></div>
+<div id="reportModal" class="modal"><div class="modal-box"><h3>⚠️ Report <span id="reportName">Person</span></h3><p style="font-size:13px;color:#666;">Why you dey report?</p><select id="reportReason"><option>Scam - Asking for money / PIN / OTP</option><option>Fake Account / Fake Picture</option><option>Rude / Insult / Harassment</option><option>Spam / Sending Many Messages</option><option>Underage / Wrong Behaviour</option><option>Other</option></select><textarea id="reportDetail" placeholder="Write wetin happen..." rows="3"></textarea><button class="btn-main" style="background:#d32f2f;" onclick="submitReport()">Submit Report ⚠️ + Block</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Cancel</button></div></div>
+<div id="giftModal" class="modal"><div class="modal-box"><h3>🎁 Send Gift to <span id="giftToName">Her</span></h3><p id="giftToAcct" style="font-size:13px;color:#ff9800;font-weight:800;"></p><p style="font-size:12px;color:#666;">Your Wallet: <b id="giftWalletBal">GH₵ 0</b></p><div class="gift-grid" id="giftGrid"></div><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
+<div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 Enter Wallet PIN</h3><p id="pinDesc" style="font-size:13px;color:#666;"></p><input id="pinInput" type="password" placeholder="Enter your 4-digit Wallet PIN" maxlength="4" inputmode="numeric" style="font-size:24px;text-align:center;letter-spacing:10px;"><button class="btn-main" onclick="confirmPin()">Confirm & Pay ✅</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Cancel</button></div></div>
+<div id="topUpModal" class="modal"><div class="modal-box"><h3>➕ Top Up Wallet - Real Paystack</h3><input id="topUpAmount" type="number" placeholder="Amount e.g. 10"><input id="topUpMomo" placeholder="Your MoMo number e.g. 0541234567"><button class="btn-main" onclick="realTopUp()">Pay with Paystack →</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button><button class="btn-main" style="background:#00c853;" onclick="checkPendingPayment()">✅ Check My Payment - Add Balance</button></div></div>
 <div id="withdrawModal" class="modal"><div class="modal-box"><h3>⬇️ Withdraw Money</h3><p id="withdrawBal" style="font-size:13px;"></p><input id="withdrawAmount" type="number" placeholder="Amount to withdraw e.g. 50"><select id="withdrawMethod"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Bank Account</option></select><input id="withdrawAcct" placeholder="Account to receive e.g. 0541234567"><button class="btn-main" onclick="doWithdrawStep1()">Continue → Enter PIN</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
 <div id="sendMoneyModal" class="modal"><div class="modal-box"><h3>💸 Send Money to Friend</h3><input id="sendToName" placeholder="Friend name"><input id="sendAmount" type="number" placeholder="Amount e.g. 50"><input id="sendNote" placeholder="Note e.g. For transport"><button class="btn-main" onclick="doSendMoneyStep1()">Continue → Enter PIN</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
 <div id="dateModal" class="modal"><div class="modal-box"><h3>💌 Take Me Out / Meet Me</h3><select id="dateType"><option>Take Me Out - Dinner Date 🍽️</option><option>Meet Me There - Coffee ☕</option><option>Meet Me There - Beach / Walk 🏖️</option><option>Take Me Out - Movie 🎬</option><option>Take Me Out - Shopping 🛍️</option></select><input id="datePlace" placeholder="Where? e.g. Accra Mall"><input id="dateWhen" placeholder="When? e.g. Saturday 5pm"><input id="dateNote" placeholder="Note e.g. I will pay transport"><button class="btn-main" onclick="sendDateRequest()">Send Date Request 💌</button><button class="btn-main" style="background:#111;" onclick="closeModals()">Close</button></div></div>
@@ -124,22 +184,167 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstati
 const firebaseConfig = { apiKey: "AIzaSyD5HTONyWdZW1ugvErR8lTcHWzWoiCinYk", authDomain: "my-date-c48d5.firebaseapp.com", projectId: "my-date-c48d5", storageBucket: "my-date-c48d5.firebasestorage.app", messagingSenderId: "433392765900", appId: "1:433392765900:web:8b2c9d9fcfc2c6ace2eb69", measurementId: "G-E0BVBR2EX8" };
 const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app); const storage = getStorage(app);
 const PAYSTACK_KEY = "pk_test_ff67497ad6c77a992c255aebe97bee4a467d7817";
-let me=null, myName='You', currentChatId=null, currentChatName='Chat', currentChatUid=null, mediaRecorder=null, audioChunks=[], localStream=null, isRecording=false, unsubMsg=null;
-let myBalance=Number(localStorage.getItem('mydate_balance')||0), myPin='', myAcct='', pendingAction=null, selectedGift=null;
-let recStream=null, recRecorder=null, recChunks=[], recordedBlob=null, isRec=false;
-let allPostsCache=[];
+let me=null, myName='You', currentChatId=null, currentChatName='Chat', currentChatUid=null, mediaRecorder=null, audioChunks=[], localStream=null, isRecording=false, unsubMsg=null, unsubPosts=null, unsubNotif=null;
+let myBalance=Number(localStorage.getItem('mydate_balance')||0), myPin='', myAcct='', pendingAction=null, selectedGift=null, myBirthday='';
+let recStream=null, recRecorder=null, recChunks=[], recordedBlob=null, isRec=false, chosenFile=null;
+let allPostsCache=[], currentUserSettingsUid='', currentUserSettingsName='';
+let settings=JSON.parse(localStorage.getItem('mydate_settings')||'{"muteAll":false,"muteChat":false,"giftNotif":true,"hideOnline":false,"hideBalance":false,"hideMomo":true,"friendsOnly":false,"notifAll":true,"notifPost":true,"notifMsg":true,"notifGift":true,"notifBirthday":true}');
+let blockedList=JSON.parse(localStorage.getItem('mydate_blocked')||'[]');
+let mutedList=JSON.parse(localStorage.getItem('mydate_muted')||'[]');
+let reportsList=JSON.parse(localStorage.getItem('mydate_reports')||'[]');
+let notifList=JSON.parse(localStorage.getItem('mydate_notifs')||'[]');
+let localPosts=JSON.parse(localStorage.getItem('mydate_localPosts')||'[]');
+let seenPostIds=new Set(JSON.parse(localStorage.getItem('mydate_seenPosts')||'[]'));
+let seenMsgIds=new Set(JSON.parse(localStorage.getItem('mydate_seenMsgs')||'[]'));
 const GIFTS=[ {name:'Please',emoji:'🙏',price:5},{name:'Buy Coffee',emoji:'☕',price:20},{name:'Rose',emoji:'🌹',price:30},{name:'Teddy Bear',emoji:'🧸',price:150},{name:'Bag',emoji:'👜',price:250},{name:'Promise Ring',emoji:'💍',price:400},{name:'Shoe',emoji:'👟',price:350},{name:'Slippers',emoji:'🩴',price:80},{name:'Belt',emoji:'👔',price:120},{name:'Phone',emoji:'📱',price:1500} ];
-function toast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',4000); }
+function toast(msg){ if(settings.muteAll) return; const t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',5000); }
 window.toast=toast;
 function phoneToEmail(p){ p=p.replace(/[^0-9]/g,''); if(p.startsWith('233')) p='0'+p.slice(3); return p+'@mydate.app'; }
 function cleanPhone(p){ p=(p||'').replace(/[^0-9]/g,''); if(p.startsWith('233')) p='0'+p.slice(3); return p; }
+function maskAcct(n){ if(!n) return ''; n=String(n); if(n.includes('****')) return n; if(n.length<7) return '****'+n.slice(-2); return n.slice(0,3)+'****'+n.slice(-4); }
+function maskName(n){ if(!n) return ''; n=String(n); if(n.length<=2) return n[0]+'***'; return n[0]+'***'+n.slice(-1); }
 function setMyName(n){ if(n){ myName=n; localStorage.setItem('mydate_name',n); document.getElementById('userLabel').innerText='Hi, '+n+' 👋'; } }
 function fmt(n){ return 'GH₵ '+Number(n||0).toFixed(2); }
-function updateWalletUI(){ document.getElementById('homeBalance').innerText=fmt(myBalance); document.getElementById('walletBalance').innerText=fmt(myBalance); document.getElementById('homeWalletName').innerText=myAcct?('MoMo: '+myAcct+' • PIN: '+(myPin?'Set':'Not set')):'Set your MoMo + PIN in Profile'; document.getElementById('walletAcctInfo').innerText=myAcct?('💰 '+myAcct):''; document.getElementById('giftWalletBal').innerText=fmt(myBalance); document.getElementById('withdrawBal').innerText='Your balance: '+fmt(myBalance); }
+function isBlocked(uid){ return blockedList.some(b=>b.uid===uid); }
+function isMuted(uid){ return mutedList.some(b=>b.uid===uid); }
+function updateWalletUI(){ const balText=settings.hideBalance?'GH₵ ••••':fmt(myBalance); document.getElementById('homeBalance').innerText=balText; document.getElementById('walletBalance').innerText=balText; document.getElementById('homeWalletName').innerText=myAcct?('MoMo: '+maskAcct(myAcct)+' • PIN: '+(myPin?'Set ✅':'Not set')):'Set your MoMo + PIN in Profile'; document.getElementById('walletAcctInfo').innerText=myAcct?('💰 '+maskAcct(myAcct)):''; document.getElementById('giftWalletBal').innerText=fmt(myBalance); document.getElementById('withdrawBal').innerText='Your balance: '+fmt(myBalance); }
 function addTx(text,amount,type){ const list=document.getElementById('txList'); if(list.innerHTML.includes('No transactions')) list.innerHTML=''; list.innerHTML=`<div class="tx"><span>${text}</span><b style="color:${type==='in'?'green':'red'}">${type==='in'?'+':'-'}${fmt(amount)}</b></div>`+list.innerHTML; let arr=JSON.parse(localStorage.getItem('mydate_tx')||'[]'); arr.unshift({text,amount,type}); localStorage.setItem('mydate_tx',JSON.stringify(arr)); }
 function loadTx(){ let arr=JSON.parse(localStorage.getItem('mydate_tx')||'[]'); if(arr.length>0){ document.getElementById('txList').innerHTML=arr.map(t=>`<div class="tx"><span>${t.text}</span><b style="color:${t.type==='in'?'green':'red'}">${t.type==='in'?'+':'-'}${fmt(t.amount)}</b></div>`).join(''); } }
-window.showPage=(id)=>{ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id==='feedPage') loadFeed(); if(id==='chatPage'){ loadPeople(); loadFriendRequests(); } if(id==='profilePage') loadMyProfile(); if(id==='walletPage'){ updateWalletUI(); loadTx(); } };
-// SEARCH - People + Things
+window.showPage=(id)=>{ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id==='feedPage') loadFeed(); if(id==='chatPage'){ loadPeople(); loadFriendRequests(); } if(id==='profilePage') loadMyProfile(); if(id==='walletPage'){ updateWalletUI(); loadTx(); } if(id==='settingsPage') renderSettings(); if(id==='notifPage') renderNotifList(); };
+// FIX CAMERA
+window.fixCameraPermission=async ()=>{
+  try{
+    document.getElementById('recordStatus').innerText='Asking for permission... Tap ALLOW for popup';
+    const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    s.getTracks().forEach(t=>t.stop());
+    document.getElementById('recordStatus').innerText='✅ Permission ALLOWED! Now tap Record again';
+    toast('✅ Camera allowed! Tap Record');
+  }catch(e){
+    document.getElementById('recordStatus').innerText='❌ Still blocked. Tap 🔒 lock for top > Site settings > Camera = Allow > Refresh';
+    toast('Camera blocked. Tap 🔒 lock for top > Allow Camera + Mic, then Refresh');
+    alert('Camera blocked!\n\n1. Tap 🔒 lock icon for top (near site name)\n2. Site settings > Camera = Allow\n3. Microphone = Allow\n4. Go back + Refresh page\n5. Tap Record again');
+  }
+};
+// FILE SELECT - FIXED
+window.handleFileSelect=(e)=>{
+  const f=e.target.files[0];
+  if(!f){ document.getElementById('fileNameText').innerText='No file chosen - tap again'; return; }
+  chosenFile=f; recordedBlob=null;
+  document.getElementById('fileNameText').innerText='✅ Selected: '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB) - Now tap Post Video';
+  document.getElementById('uploadStatus').innerText='Preview below - if video no show, choose smaller video';
+  const prev=document.getElementById('recordPreview'); prev.style.display='block';
+  prev.srcObject=null; prev.src=URL.createObjectURL(f); prev.muted=false; prev.controls=true; prev.play().catch(()=>{});
+  toast('✅ Video selected! Tap Post Video');
+};
+function pushNotif(icon,title,body,type,fromUid){
+  if(!settings.notifAll || settings.muteAll) return;
+  if(type==='post' && !settings.notifPost) return;
+  if(type==='msg' && !settings.notifMsg) return;
+  if((type==='gift'||type==='like') && !settings.notifGift) return;
+  if(type==='birthday' && !settings.notifBirthday) return;
+  if(fromUid && isMuted(fromUid)) return;
+  const n={icon,title,body,type,fromUid:fromUid||'',time:new Date().toLocaleString(),read:false,id:Date.now()+Math.random()};
+  notifList.unshift(n); if(notifList.length>50) notifList=notifList.slice(0,50);
+  localStorage.setItem('mydate_notifs',JSON.stringify(notifList));
+  updateNotifBadge(); renderNotifList();
+  toast(icon+' '+title+' - '+body);
+  if('Notification' in window && Notification.permission==='granted' && document.hidden){ try{ new Notification(title,{body}); }catch(e){} }
+}
+function updateNotifBadge(){ const unread=notifList.filter(n=>!n.read).length; const el=document.getElementById('notifCount'); if(unread>0){ el.style.display='flex'; el.innerText=unread>99?'99+':unread; } else el.style.display='none'; }
+function renderNotifList(){ const box=document.getElementById('notifList'); if(!box) return; if(notifList.length===0){ box.innerHTML='<p style="padding:0 16px;color:#888;">No notifications yet.</p>'; return; } box.innerHTML=notifList.map((n,i)=>`<div class="notif-item ${n.read?'':'unread'}" onclick="openNotif(${i})"><span style="font-size:24px;">${n.icon}</span><div style="flex:1;"><b>${n.title}</b><br><small>${n.body}</small><br><small style="color:#999;">${n.time}</small></div>${n.read?'':'<span style="width:10px;height:10px;background:#ff2e7e;border-radius:50%;"></span>'}</div>`).join(''); }
+window.openNotif=(i)=>{ const n=notifList[i]; if(!n) return; n.read=true; localStorage.setItem('mydate_notifs',JSON.stringify(notifList)); updateNotifBadge(); renderNotifList(); if(n.type==='post') showPage('feedPage'); else if(n.type==='msg'||n.type==='gift') { if(n.fromUid) startChat(n.fromUid, n.title.replace('💬 ','').replace('🎁 ','').replace('❤️ ','') ); else showPage('chatPage'); } else if(n.type==='birthday') showPage('homePage'); else if(n.type==='friend') showPage('chatPage'); };
+window.markAllRead=()=>{ notifList.forEach(n=>n.read=true); localStorage.setItem('mydate_notifs',JSON.stringify(notifList)); updateNotifBadge(); renderNotifList(); };
+window.clearNotifications=()=>{ if(!confirm('Clear all notifications?')) return; notifList=[]; localStorage.setItem('mydate_notifs','[]'); updateNotifBadge(); renderNotifList(); };
+window.enableBrowserNotif=async ()=>{ try{ const perm=await Notification.requestPermission(); if(perm==='granted') toast('✅ Phone notifications ON!'); else toast('Notifications blocked - allow for browser settings'); }catch(e){ toast('This browser no support notifications'); } };
+function startNotifListeners(){
+  try{
+    const pq=query(collection(db,'posts'), orderBy('createdAt','desc'));
+    if(unsubPosts) unsubPosts();
+    unsubPosts=onSnapshot(pq,(snap)=>{
+      snap.docChanges().forEach(ch=>{
+        if(ch.type==='added'){
+          const p=ch.doc.data(); const id=ch.doc.id;
+          if(p.authorUid===me?.uid) return;
+          if(seenPostIds.has(id)) return;
+          seenPostIds.add(id); localStorage.setItem('mydate_seenPosts',JSON.stringify([...seenPostIds]));
+          if(seenPostIds.size>1) pushNotif('🎬',(p.author||'Friend')+' posted new video!',(p.caption||'New video')+' - Tap to watch', 'post', p.authorUid);
+        }
+      });
+    });
+    const mq=query(collection(db,'messages'), orderBy('createdAt','desc'));
+    if(unsubNotif) unsubNotif();
+    unsubNotif=onSnapshot(mq,(snap)=>{
+      snap.docChanges().forEach(ch=>{
+        if(ch.type==='added'){
+          const m=ch.doc.data(); const id=ch.doc.id;
+          if(m.sender===me?.uid) return;
+          if(seenMsgIds.has(id)) return;
+          seenMsgIds.add(id); localStorage.setItem('mydate_seenMsgs',JSON.stringify([...seenMsgIds]));
+          if(seenMsgIds.size<=1) return;
+          const isMyChat = currentChatId && m.chatId===currentChatId;
+          if(isMyChat) return;
+          const isForMe = m.chatId && m.chatId.includes(me.uid);
+          if(!isForMe) return;
+          if(m.type==='gift') pushNotif('🎁',(m.senderName||'Friend')+' sent you a gift!', 'Tap to see your gift', 'gift', m.sender);
+          else if(m.type==='dateReq') pushNotif('💌',(m.senderName||'Friend')+' sent date request!', 'Tap to Accept / Decline', 'msg', m.sender);
+          else pushNotif('💬',(m.senderName||'Friend')+' sent you a message', (m.text||'New message').slice(0,60), 'msg', m.sender);
+        }
+      });
+    });
+  }catch(e){}
+}
+function getBirthdayInfo(bday){
+  if(!bday) return null;
+  const today=new Date(); const d=new Date(bday+'T00:00:00');
+  const thisYear=new Date(today.getFullYear(), d.getMonth(), d.getDate());
+  let diff=Math.ceil((thisYear - new Date(today.getFullYear(), today.getMonth(), today.getDate()))/86400000);
+  let isToday=diff===0;
+  if(diff<0){ const next=new Date(today.getFullYear()+1, d.getMonth(), d.getDate()); diff=Math.ceil((next - new Date(today.getFullYear(), today.getMonth(), today.getDate()))/86400000); }
+  return {isToday, daysLeft: diff, display: d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}), age: today.getFullYear()-d.getFullYear()};
+}
+function renderBirthdays(){
+  const list=getCurrentList();
+  const today=new Date();
+  let todays=[]; let upcoming=[];
+  list.forEach(p=>{
+    if(!p.birthday) return;
+    const info=getBirthdayInfo(p.birthday);
+    if(!info) return;
+    if(info.isToday) todays.push({p,info});
+    else if(info.daysLeft<=30) upcoming.push({p,info});
+  });
+  todays.sort((a,b)=>a.p.name.localeCompare(b.p.name)); upcoming.sort((a,b)=>a.info.daysLeft-b.info.daysLeft);
+  const banner=document.getElementById('birthdayBanner');
+  if(banner){
+    if(todays.length>0){
+      banner.innerHTML=todays.map(t=>`<div class="bday-card today">🎂 <b>Today is ${t.p.name} Birthday!</b> Wish am now! <button onclick="wishBirthday('${(t.p.uid||('demo_'+t.p.name))}','${t.p.name.replace(/'/g,"")}')" style="background:#fff;color:#ff2e7e;border:none;padding:8px 14px;border-radius:20px;font-weight:900;margin-top:6px;">🎂 Wish Happy Birthday</button> <button onclick="openGiftFor('${t.p.uid||('demo_'+t.p.name)}','${t.p.name.replace(/'/g,"")}')" style="background:#ffeb3b;border:none;padding:8px 14px;border-radius:20px;font-weight:900;">🎁 Send Birthday Gift</button></div>`).join('');
+      if(settings.notifBirthday && !localStorage.getItem('mydate_bday_notified_'+today.toDateString())){
+        localStorage.setItem('mydate_bday_notified_'+today.toDateString(),'1');
+        todays.forEach(t=>pushNotif('🎂','Today is '+t.p.name+' Birthday!','Wish am + send gift','birthday',t.p.uid));
+      }
+    } else banner.innerHTML='';
+  }
+  const box=document.getElementById('birthdayList');
+  if(box){
+    let html='';
+    if(todays.length) html+=todays.map(t=>`<div class="friend-card" style="background:#fff0f5;"><span style="font-size:28px;">🎂</span><div style="flex:1;"><b>${t.p.name} - TODAY! 🎉</b><br><small>Turning ${t.info.age} • ${t.info.display}</small></div><button onclick="wishBirthday('${(t.p.uid||('demo_'+t.p.name))}','${t.p.name.replace(/'/g,"")}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 10px;border-radius:20px;">🎂 Wish</button><button onclick="openGiftFor('${t.p.uid||('demo_'+t.p.name)}','${t.p.name.replace(/'/g,"")}')" style="background:#ff9800;color:#fff;border:none;padding:8px 10px;border-radius:20px;">🎁 Gift</button></div>`).join('');
+    if(upcoming.length) html+=upcoming.map(t=>`<div class="friend-card"><span style="font-size:28px;">🎂</span><div style="flex:1;"><b>${t.p.name}</b><br><small>${t.info.display} • In ${t.info.daysLeft} day${t.info.daysLeft>1?'s':''} • Turning ${t.info.age}</small></div><button onclick="wishBirthday('${(t.p.uid||('demo_'+t.p.name))}','${t.p.name.replace(/'/g,"")}')" style="background:#7b2ff7;color:#fff;border:none;padding:8px 10px;border-radius:20px;">🎂 Wish Early</button><button onclick="openGiftFor('${t.p.uid||('demo_'+t.p.name)}','${t.p.name.replace(/'/g,"")}')" style="background:#ff9800;color:#fff;border:none;padding:8px 10px;border-radius:20px;">🎁 Gift</button></div>`).join('');
+    if(!html) html='<p style="font-size:13px;color:#888;">No birthdays soon. Add your birthday for Profile so friends go wish you.</p>';
+    box.innerHTML=html;
+  }
+}
+window.wishBirthday=async (uid,name)=>{
+  if(!me) return toast('Login first');
+  if(!uid || uid.startsWith('demo_')){ toast('🎂 Happy Birthday '+name+'! 🎉'); return; }
+  if(!confirm('Send Happy Birthday wish to '+name+'?')) return;
+  const chatId=[me.uid,uid].sort().join('_');
+  const msg=`🎂🎉 Happy Birthday ${name}! 🎉🎂\nWishing you long life, good health, plenty money & plenty love! God bless you! ❤️🎂`;
+  try{ await addDoc(collection(db,'messages'),{chatId,sender:me.uid,senderName:myName,text:msg,type:'text',createdAt:serverTimestamp()}); }catch(e){}
+  pushNotif('🎂','Birthday wish sent!','You wished '+name+' Happy Birthday','birthday',uid);
+  toast('🎂 Birthday wish sent to '+name+'!');
+  startChat(uid,name);
+};
+window.wishBirthdayFromProfile=()=>{ const p=getCurrentList()[pi%getCurrentList().length]; wishBirthday(p.uid||('demo_'+p.name), p.name); };
 window.searchPeople=(text, resultId)=>{
   const box=document.getElementById(resultId); if(!box) return;
   const q=(text||'').toLowerCase().trim();
@@ -149,7 +354,7 @@ window.searchPeople=(text, resultId)=>{
   if(found.length===0){ box.innerHTML=`<p style="padding:8px;font-size:13px;color:#888;">No person found for "${text}"</p>`; return; }
   box.innerHTML=found.map(p=>{
     const uid=p.uid||('demo_'+p.name); const safe=(p.name||'').replace(/'/g,"");
-    return `<div class="search-result"><img src="${p.img||p.pic||'https://i.pravatar.cc/100?u='+uid}"><div style="flex:1;"><b>${p.name}</b><br><small>${p.status||p.bio||''} ${p.loc?'• '+p.loc:''}</small></div><button onclick="startChat('${uid}','${safe}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">Chat</button><button onclick="jumpToPerson('${safe}')" style="background:#7b2ff7;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">View</button></div>`;
+    return `<div class="search-result"><img src="${p.img||p.pic||'https://i.pravatar.cc/100?u='+uid}"><div style="flex:1;"><b>${p.name}</b><br><small>${p.status||p.bio||''} ${p.loc?'• '+p.loc:''} ${p.birthday?'• 🎂 '+getBirthdayInfo(p.birthday)?.display:''}</small></div><button onclick="startChat('${uid}','${safe}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">Chat</button><button onclick="jumpToPerson('${safe}')" style="background:#7b2ff7;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">View</button><button onclick="openUserSettings('${uid}','${safe}')" style="background:#111;color:#fff;border:none;padding:8px 12px;border-radius:20px;">⚙️</button></div>`;
   }).join('');
 };
 window.jumpToPerson=(name)=>{
@@ -164,36 +369,56 @@ window.searchVideos=(text)=>{
 };
 function renderFeedList(posts, searchText){
   if(!posts || posts.length===0){ document.getElementById('feedList').innerHTML=`<p style="padding:0 16px;color:#888;">${searchText?`No video found for "${searchText}"`:'No videos yet. Record your first one!'}</p>`; return; }
-  let html=''; posts.forEach(p=>{ const pid=p.id; const safeName=(p.author||'User').replace(/'/g,""); const liked=(p.likedBy||[]).includes(me?.uid); html+=`<div class="post"><video controls preload="metadata" src="${p.video}"></video><div class="post-body"><b>${p.author||'User'}</b><p>${p.caption||''}</p><p style="font-size:12px;color:#888;">❤️ ${p.likes||0} paid likes • GH₵${p.likes||0} earned</p><button data-liked="${liked?'1':'0'}" onclick="likePost('${pid}','${p.authorUid||''}','${safeName}',this)" style="border:none;background:${liked?'#111':'#ff2e7e'};color:#fff;padding:10px 16px;border-radius:20px;font-weight:900;">${liked?'🤍 Unlike - Refund GH₵1':'❤️ Like - GH₵1'}</button></div></div>`; });
+  let html=''; posts.forEach(p=>{ const pid=p.id; const safeName=(p.author||'User').replace(/'/g,""); const liked=(p.likedBy||[]).includes(me?.uid); const isLocal=p.isLocal; html+=`<div class="post"><video controls preload="metadata" src="${p.video}"></video><div class="post-body"><b>${p.author||'User'}</b> ${isLocal?'<small style="color:#999;">(This phone only)</small>':''}<p>${p.caption||''}</p><p style="font-size:12px;color:#888;">❤️ ${p.likes||0} paid likes • GH₵${p.likes||0} earned</p><button data-liked="${liked?'1':'0'}" onclick="likePost('${pid}','${p.authorUid||''}','${safeName}',this)" style="border:none;background:${liked?'#111':'#ff2e7e'};color:#fff;padding:10px 16px;border-radius:20px;font-weight:900;">${liked?'🤍 Unlike - Refund GH₵1':'❤️ Like - GH₵1'}</button> <button onclick="openUserSettings('${p.authorUid||''}','${safeName}')" style="border:none;background:#111;color:#fff;padding:10px 14px;border-radius:20px;">⚙️ Mute / Block / Report</button></div></div>`; });
   document.getElementById('feedList').innerHTML=html;
 }
-async function setOnline(on){ if(!me) return; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{online:on,lastSeen:serverTimestamp()}); }); }catch(e){} }
-window.signUp=async ()=>{ const name=document.getElementById('authName').value.trim(), phone=document.getElementById('authPhone').value.trim(), pass=document.getElementById('authPass').value; if(!name||!phone||!pass) return toast('Fill name, phone, password'); if(pass.length<6) return toast('Password must be 6+'); try{ const u=await createUserWithEmailAndPassword(auth, phoneToEmail(phone), pass); await addDoc(collection(db,'users'),{uid:u.user.uid,name,phone:cleanPhone(phone),online:true,balance:0,createdAt:serverTimestamp()}); setMyName(name); toast('Welcome '+name+'!'); }catch(e){ document.getElementById('authMsg').innerText=e.message; } };
+function renderSettings(){
+  const map={muteAll:'swMuteAll',muteChat:'swMuteChat',giftNotif:'swGiftNotif',hideOnline:'swHideOnline',hideBalance:'swHideBalance',hideMomo:'swHideMomo',friendsOnly:'swFriendsOnly',notifAll:'swNotifAll',notifPost:'swNotifPost',notifMsg:'swNotifMsg',notifGift:'swNotifGift',notifBirthday:'swNotifBirthday'};
+  Object.keys(map).forEach(k=>{ const el=document.getElementById(map[k]); if(el) el.className='switch'+(settings[k]?' on':''); });
+  document.getElementById('blockedList').innerHTML=blockedList.length?blockedList.map(b=>`<div class="blocked-item"><span>🚫 <b>${b.name}</b><br><small>Blocked • ${b.date||''}</small></span><button onclick="unblockUser('${b.uid}','${b.name.replace(/'/g,"")}')" style="background:#00c853;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">Unblock</button></div>`).join(''):'<p style="padding:0 16px;font-size:13px;color:#888;">No blocked person yet</p>';
+  document.getElementById('mutedList').innerHTML=mutedList.length?mutedList.map(b=>`<div class="blocked-item"><span>🔇 <b>${b.name}</b><br><small>Muted</small></span><button onclick="unmuteUser('${b.uid}','${b.name.replace(/'/g,"")}')" style="background:#ff9800;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">Unmute</button></div>`).join(''):'<p style="padding:0 16px;font-size:13px;color:#888;">No muted person yet</p>';
+}
+window.toggleSetting=(key)=>{ settings[key]=!settings[key]; if(key==='notifAll' && settings.notifAll) enableBrowserNotif(); localStorage.setItem('mydate_settings',JSON.stringify(settings)); renderSettings(); updateWalletUI(); if(key==='hideOnline') setOnline(!settings.hideOnline); toast((settings[key]?'✅ ON: ':'❌ OFF: ')+key); };
+window.renderSettings=renderSettings;
+window.openUserSettings=(uid,name)=>{ if(!uid){ toast('Demo person - no settings'); return; } currentUserSettingsUid=uid; currentUserSettingsName=name; document.getElementById('usName').innerText=name; document.getElementById('usInfo').innerText=(isBlocked(uid)?'🚫 Blocked • ':'')+(isMuted(uid)?'🔇 Muted':'')+' • Tap to Mute / Block / Report'; document.getElementById('userSettingsModal').classList.add('open'); };
+window.openUserSettingsFromProfile=()=>{ const p=getCurrentList()[pi%getCurrentList().length]; openUserSettings(p.uid||('demo_'+p.name), p.name); };
+window.openUserSettingsFromChat=()=>{ openUserSettings(currentChatUid, currentChatName); };
+window.toggleMuteCurrent=()=>{ if(!currentUserSettingsUid) return; if(isMuted(currentUserSettingsUid)){ unmuteUser(currentUserSettingsUid, currentUserSettingsName); } else { mutedList.push({uid:currentUserSettingsUid,name:currentUserSettingsName}); localStorage.setItem('mydate_muted',JSON.stringify(mutedList)); closeModals(); toast('🔇 Muted '+currentUserSettingsName); renderSettings(); } };
+window.unmuteUser=(uid,name)=>{ mutedList=mutedList.filter(b=>b.uid!==uid); localStorage.setItem('mydate_muted',JSON.stringify(mutedList)); toast('🔊 Unmuted '+name); renderSettings(); };
+window.toggleBlockCurrent=()=>{ if(!currentUserSettingsUid) return; if(isBlocked(currentUserSettingsUid)){ unblockUser(currentUserSettingsUid, currentUserSettingsName); } else { if(!confirm('Block '+currentUserSettingsName+'? E no fit chat you again.')) return; blockedList.push({uid:currentUserSettingsUid,name:currentUserSettingsName,date:new Date().toLocaleDateString()}); localStorage.setItem('mydate_blocked',JSON.stringify(blockedList)); closeModals(); toast('🚫 Blocked '+currentUserSettingsName); renderSettings(); loadPeople(); } };
+window.unblockUser=(uid,name)=>{ blockedList=blockedList.filter(b=>b.uid!==uid); localStorage.setItem('mydate_blocked',JSON.stringify(blockedList)); toast('✅ Unblocked '+name); renderSettings(); loadPeople(); };
+window.openReportModal=(uid,name)=>{ if(uid){ currentUserSettingsUid=uid; currentUserSettingsName=name; } document.getElementById('reportName').innerText=currentUserSettingsName||'Person'; closeModals(); setTimeout(()=>document.getElementById('reportModal').classList.add('open'),100); };
+window.submitReport=async ()=>{ const reason=document.getElementById('reportReason').value; const detail=document.getElementById('reportDetail').value; const targetUid=currentUserSettingsUid||'general'; const targetName=currentUserSettingsName||'General'; const report={uid:targetUid,name:targetName,reason,detail,reporter:myName,reporterUid:me?.uid||'',date:new Date().toLocaleString()}; reportsList.push(report); localStorage.setItem('mydate_reports',JSON.stringify(reportsList)); try{ if(me) await addDoc(collection(db,'reports'),{...report,createdAt:serverTimestamp()}); }catch(e){} if(targetUid && targetUid!=='general' && !isBlocked(targetUid)){ blockedList.push({uid:targetUid,name:targetName,date:new Date().toLocaleDateString()}); localStorage.setItem('mydate_blocked',JSON.stringify(blockedList)); } document.getElementById('reportDetail').value=''; closeModals(); toast('⚠️ Report sent + '+targetName+' blocked. Thank you!'); renderSettings(); loadPeople(); };
+window.clearAllChats=()=>{ if(!confirm('Clear all chats for this phone only?')) return; document.getElementById('messages').innerHTML=''; toast('Chats cleared for this phone'); };
+window.deleteAccount=async ()=>{ if(!confirm('Delete your account? This go logout you.')) return; try{ await setOnline(false); await signOut(auth); }catch(e){} localStorage.clear(); location.reload(); };
+async function setOnline(on){ if(!me) return; if(settings.hideOnline) on=false; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{online:on,lastSeen:serverTimestamp()}); }); }catch(e){} }
+window.signUp=async ()=>{ const name=document.getElementById('authName').value.trim(), phone=document.getElementById('authPhone').value.trim(), pass=document.getElementById('authPass').value, bday=document.getElementById('authBirthday').value; if(!name||!phone||!pass) return toast('Fill name, phone, password'); if(pass.length<6) return toast('Password must be 6+'); try{ const u=await createUserWithEmailAndPassword(auth, phoneToEmail(phone), pass); await addDoc(collection(db,'users'),{uid:u.user.uid,name,phone:cleanPhone(phone),birthday:bday||'',online:true,balance:0,createdAt:serverTimestamp()}); myBirthday=bday; setMyName(name); toast('Welcome '+name+'!'); }catch(e){ document.getElementById('authMsg').innerText=e.message; } };
 window.logIn=async ()=>{ const phone=document.getElementById('authPhone').value.trim(), pass=document.getElementById('authPass').value, name=document.getElementById('authName').value.trim(); if(!phone||!pass) return toast('Enter phone + password'); try{ await signInWithEmailAndPassword(auth, phoneToEmail(phone), pass); if(name) setMyName(name); }catch(e){ document.getElementById('authMsg').innerText='Wrong phone or password.'; } };
 window.logOut=async ()=>{ await setOnline(false); await signOut(auth); location.reload(); };
-onAuthStateChanged(auth, async (user)=>{ if(user){ me=user; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',user.uid))); snap.forEach(d=>{ const u=d.data(); setMyName(u.name); myPin=u.walletPin||''; myAcct=u.acctNum||''; const saved=Number(localStorage.getItem('mydate_balance')||0); const fireBal=Number(u.balance||0); myBalance=Math.max(saved, fireBal); }); }catch(e){} const saved2=localStorage.getItem('mydate_name'); if(saved2) setMyName(saved2); myPin=localStorage.getItem('mydate_pin')||myPin; updateWalletUI(); loadTx(); await setOnline(true); showPage('homePage'); loadPeople(); loadFeed(); loadMyProfile(); loadFriendRequests(); } else showPage('authPage'); });
+onAuthStateChanged(auth, async (user)=>{ if(user){ me=user; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',user.uid))); snap.forEach(d=>{ const u=d.data(); setMyName(u.name); myPin=u.walletPin||''; myAcct=u.acctNum||''; myBirthday=u.birthday||''; const saved=Number(localStorage.getItem('mydate_balance')||0); const fireBal=Number(u.balance||0); myBalance=Math.max(saved, fireBal); }); }catch(e){} const saved2=localStorage.getItem('mydate_name'); if(saved2) setMyName(saved2); myPin=localStorage.getItem('mydate_pin')||myPin; updateWalletUI(); loadTx(); updateNotifBadge(); renderNotifList(); await setOnline(true); showPage('homePage'); loadPeople(); loadFeed(); loadMyProfile(); loadFriendRequests(); renderSettings(); startNotifListeners(); setTimeout(()=>renderBirthdays(),1000); } else showPage('authPage'); });
 async function saveBalanceToFirestore(){ localStorage.setItem('mydate_balance',myBalance); if(!me) return; try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{balance:myBalance}); }); }catch(e){} }
 function creditBalance(amt, ref){ myBalance+=amt; localStorage.setItem('mydate_balance', myBalance); saveBalanceToFirestore(); updateWalletUI(); addTx('Paystack Top Up - '+(ref||''), amt, 'in'); toast('✅ Top Up Successful! '+fmt(amt)+' added.'); showPage('walletPage'); }
 window.realTopUp=()=>{ const amt=Number(document.getElementById('topUpAmount').value); const momo=document.getElementById('topUpMomo').value; if(!amt||amt<=0) return toast('Enter amount'); localStorage.setItem('mydate_pending_topup', amt); closeModals(); try{ let handler = PaystackPop.setup({ key: PAYSTACK_KEY, email: (myName||'user').replace(/ /g,'')+"@mydate.app", amount: amt*100, currency: "GHS", ref: 'MYDATE-'+Math.floor(Math.random()*1000000000), channels: ['mobile_money','card'], metadata: { momo_number: momo, user: myName }, callback: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); }, onSuccess: function(res){ creditBalance(amt, res.reference); localStorage.removeItem('mydate_pending_topup'); }, onClose: function(){ toast('Paystack closed. If you paid, tap Top Up > Check My Payment'); } }); handler.openIframe(); }catch(e){ toast('Paystack error: '+e.message); } };
 window.checkPendingPayment=()=>{ const amt=Number(localStorage.getItem('mydate_pending_topup')||0); if(!amt) return toast('No pending payment. Do Top Up again.'); const already=confirm('Did Paystack show SUCCESS for GH₵ '+amt+'? Tap OK if YES, Cancel if NO.'); if(!already) return toast('Pay again with Paystack'); creditBalance(amt, 'MANUAL-CHECK'); localStorage.removeItem('mydate_pending_topup'); closeModals(); };
 window.changeProfilePic=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=async ()=>{ document.getElementById('myProfilePic').src=r.result; localStorage.setItem('mydate_pic',r.result); try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{pic:r.result}); }); }catch(e){} toast('Picture selected - tap Save'); }; r.readAsDataURL(f); };
-window.saveProfile=()=>{ const name=document.getElementById('myNameInput').value.trim(), age=document.getElementById('myAgeInput').value, loc=document.getElementById('myLocationInput').value.trim(), status=document.getElementById('myStatusInput').value.trim(), pic=document.getElementById('myProfilePic').src, payMethod=document.getElementById('payMethod').value, acctName=document.getElementById('acctNameInput').value.trim(), acctNum=document.getElementById('acctNumInput').value.trim(), pin=document.getElementById('walletPinInput').value.trim(); if(pin){ if(pin.length!==4) return toast('PIN must be 4 digits'); myPin=pin; localStorage.setItem('mydate_pin',pin); } localStorage.setItem('mydate_profile',JSON.stringify({name,age,loc,status,pic,payMethod,acctName,acctNum})); if(name) setMyName(name); myAcct=acctNum; updateWalletUI(); (async()=>{ try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{name:name||myName,age,loc,status,pic,payMethod,acctName,acctNum,walletPin:myPin}); }); }catch(e){} })(); toast('Profile + Account + PIN saved! 💰'); loadMyProfile(); };
-window.loadMyProfile=()=>{ try{ const d=JSON.parse(localStorage.getItem('mydate_profile')||'{}'); if(d.pic) document.getElementById('myProfilePic').src=d.pic; if(d.name) document.getElementById('myNameInput').value=d.name; else if(localStorage.getItem('mydate_name')) document.getElementById('myNameInput').value=localStorage.getItem('mydate_name'); if(d.age) document.getElementById('myAgeInput').value=d.age; if(d.loc) document.getElementById('myLocationInput').value=d.loc; if(d.status) document.getElementById('myStatusInput').value=d.status; if(d.payMethod) document.getElementById('payMethod').value=d.payMethod; if(d.acctName) document.getElementById('acctNameInput').value=d.acctName; if(d.acctNum) document.getElementById('acctNumInput').value=d.acctNum; document.getElementById('previewName').innerText=(d.name||localStorage.getItem('mydate_name')||'Your Name')+(d.age?', '+d.age:'')+(d.loc?' • '+d.loc:''); document.getElementById('previewStatus').innerText=d.status||'Your status go show here'; document.getElementById('previewAcct').innerText=d.acctNum?`💰 ${d.payMethod}: ${d.acctNum} (${d.acctName}) • Wallet: ${fmt(myBalance)}`:'💰 Add your MoMo number to receive gift money'; }catch(e){} };
-let realUsers=[], demoProfiles=[ {name:"Ama, 24 • East Legon",bio:"Love music, church and jollof | Nurse",img:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800",likes:128,online:true,payMethod:'MTN MoMo',acctName:'Ama Mensah',acctNum:'0541234567'}, {name:"Efua, 23 • Madina",bio:"Foodie, Afrobeats",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800",likes:96,online:true,payMethod:'MTN MoMo',acctName:'Efua A.',acctNum:'0559876543'}, {name:"Yaw, 26 • Osu",bio:"Engineer | Gym",img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800",likes:210,online:false,payMethod:'Telecel Cash',acctName:'Yaw O.',acctNum:'0201112233'} ];
+window.editAccount=()=>{ const d=JSON.parse(localStorage.getItem('mydate_profile')||'{}'); document.getElementById('acctNameInput').value=d.acctName||''; document.getElementById('acctNumInput').value=''; document.getElementById('walletPinInput').value=''; document.getElementById('savedAcctNote').style.display='none'; toast('You can now edit your account. Enter new number + PIN, then Save.'); };
+window.saveProfile=()=>{ const name=document.getElementById('myNameInput').value.trim(), age=document.getElementById('myAgeInput').value, loc=document.getElementById('myLocationInput').value.trim(), bday=document.getElementById('myBirthdayInput').value, status=document.getElementById('myStatusInput').value.trim(), pic=document.getElementById('myProfilePic').src, payMethod=document.getElementById('payMethod').value, acctName=document.getElementById('acctNameInput').value.trim(); let acctNum=document.getElementById('acctNumInput').value.trim(); const pin=document.getElementById('walletPinInput').value.trim(); if(pin){ if(pin.length!==4) return toast('PIN must be 4 digits'); myPin=pin; localStorage.setItem('mydate_pin',pin); } if(acctNum && acctNum.includes('****')){ const old=JSON.parse(localStorage.getItem('mydate_profile')||'{}'); acctNum=old.acctNum||myAcct||acctNum; } if(acctNum) myAcct=acctNum; if(bday) myBirthday=bday; localStorage.setItem('mydate_profile',JSON.stringify({name,age,loc,birthday:bday,status,pic,payMethod,acctName,acctNum})); if(name) setMyName(name); updateWalletUI(); (async()=>{ try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',me.uid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id),{name:name||myName,age,loc,birthday:bday,status,pic,payMethod,acctName,acctNum,walletPin:myPin}); }); }catch(e){} })(); document.getElementById('walletPinInput').value=''; document.getElementById('acctNumInput').value=acctNum?maskAcct(acctNum):''; document.getElementById('acctNameInput').value=acctName?maskName(acctName):''; document.getElementById('savedAcctNote').style.display='block'; toast('Saved! Birthday + account don hide now ✅'); loadMyProfile(); renderBirthdays(); };
+window.loadMyProfile=()=>{ try{ const d=JSON.parse(localStorage.getItem('mydate_profile')||'{}'); if(d.pic) document.getElementById('myProfilePic').src=d.pic; if(d.name) document.getElementById('myNameInput').value=d.name; else if(localStorage.getItem('mydate_name')) document.getElementById('myNameInput').value=localStorage.getItem('mydate_name'); if(d.age) document.getElementById('myAgeInput').value=d.age; if(d.loc) document.getElementById('myLocationInput').value=d.loc; if(d.birthday) document.getElementById('myBirthdayInput').value=d.birthday; else if(myBirthday) document.getElementById('myBirthdayInput').value=myBirthday; if(d.status) document.getElementById('myStatusInput').value=d.status; if(d.payMethod) document.getElementById('payMethod').value=d.payMethod; if(d.acctName) document.getElementById('acctNameInput').value=maskName(d.acctName); if(d.acctNum) document.getElementById('acctNumInput').value=maskAcct(d.acctNum); document.getElementById('walletPinInput').value=''; if(d.acctNum) document.getElementById('savedAcctNote').style.display='block'; document.getElementById('previewName').innerText=(d.name||localStorage.getItem('mydate_name')||'Your Name')+(d.age?', '+d.age:'')+(d.loc?' • '+d.loc:''); const bd=d.birthday||myBirthday; document.getElementById('previewBirthday').innerText=bd?('🎂 Birthday: '+getBirthdayInfo(bd)?.display):''; document.getElementById('previewStatus').innerText=d.status||'Your status go show here'; document.getElementById('previewAcct').innerText=d.acctNum?`💰 ${d.payMethod}: ${maskAcct(d.acctNum)} • Wallet: ${fmt(myBalance)}`:'💰 Add your MoMo number to receive gift money'; }catch(e){} };
+let realUsers=[], demoProfiles=[ {name:"Ama, 24 • East Legon",bio:"Love music, church and jollof | Nurse",img:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800",likes:128,online:true,birthday:'2001-05-20',payMethod:'MTN MoMo',acctName:'Ama Mensah',acctNum:'0541234567'}, {name:"Efua, 23 • Madina",bio:"Foodie, Afrobeats",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800",likes:96,online:true,birthday:'2002-12-10',payMethod:'MTN MoMo',acctName:'Efua A.',acctNum:'0559876543'}, {name:"Yaw, 26 • Osu",bio:"Engineer | Gym",img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800",likes:210,online:false,birthday:'1999-08-15',payMethod:'Telecel Cash',acctName:'Yaw O.',acctNum:'0201112233'} ];
 let pi=0, followed={}, myFriends=[];
 function getCurrentList(){ return realUsers.length>0 ? realUsers : demoProfiles; }
-function renderProfile(){ const list=getCurrentList(); const p=list[pi%list.length]; if(!p) return; document.getElementById('profileImg').src=p.img||p.pic||'https://i.pravatar.cc/400?u='+p.uid; document.getElementById('profileName').innerText=p.name+(p.age?', '+p.age:'')+(p.loc?' • '+p.loc:''); document.getElementById('profileBio').innerText=p.status||p.bio||'New on My Date'; document.getElementById('onlineText').innerText=p.online?'🟢 Online now':'⚫ Offline'; document.getElementById('homeLikes').innerText=(p.likes||0)+' likes'; document.getElementById('homeAcct').innerText=p.acctNum?`💰 ${p.payMethod||'MoMo'}: ${p.acctNum} (${p.acctName||p.name})`:'💰 No gift account yet'; document.getElementById('followBtn').innerText=followed[p.name]?'✓ Following':'➕ Follow'; const likeBtn=document.getElementById('homeLikeBtn'); if(likeBtn) likeBtn.innerText=followed['like_'+p.name]?'❤️ Liked':'🤍 Like'; }
+function renderProfile(){ const list=getCurrentList(); const p=list[pi%list.length]; if(!p) return; document.getElementById('profileImg').src=p.img||p.pic||'https://i.pravatar.cc/400?u='+p.uid; document.getElementById('profileName').innerText=p.name+(p.age?', '+p.age:'')+(p.loc?' • '+p.loc:''); document.getElementById('profileBio').innerText=p.status||p.bio||'New on My Date'; document.getElementById('onlineText').innerText=p.online?'🟢 Online now':'⚫ Offline'; document.getElementById('homeLikes').innerText=(p.likes||0)+' likes'; const binfo=p.birthday?getBirthdayInfo(p.birthday):null; document.getElementById('profileBirthday').innerText=binfo?('🎂 Birthday: '+binfo.display+(binfo.isToday?' 🎉 TODAY!':' • In '+binfo.daysLeft+' days')):'🎂 Birthday: -'; document.getElementById('homeAcct').innerText=p.acctNum?`💰 ${p.payMethod||'MoMo'}: ${maskAcct(p.acctNum)}`:'💰 No gift account yet'; document.getElementById('followBtn').innerText=followed[p.name]?'✓ Following':'➕ Follow'; const likeBtn=document.getElementById('homeLikeBtn'); if(likeBtn) likeBtn.innerText=followed['like_'+p.name]?'❤️ Liked':'🤍 Like'; }
 window.nextProfile=()=>{ const list=getCurrentList(); pi=(pi+1)%list.length; renderProfile(); };
 window.like=()=>{ const list=getCurrentList(); const p=list[pi%list.length]; const key='like_'+p.name; if(followed[key]){ followed[key]=false; p.likes=Math.max(0,(p.likes||0)-1); renderProfile(); toast('🤍 Unlike - removed'); } else { followed[key]=true; p.likes=(p.likes||0)+1; renderProfile(); toast('❤️ You liked '+p.name+' - 1 like only, tap again to unlike'); } };
 window.toggleFollow=()=>{ const list=getCurrentList(); const p=list[pi%list.length]; if(followed[p.name]){ followed[p.name]=false; toast('Unfollowed '+p.name); } else { followed[p.name]=true; toast('Following '+p.name+' ✅'); } renderProfile(); };
 window.startChatFromProfile=()=>{ const list=getCurrentList(); const p=list[pi%list.length]; if(p.uid) startChat(p.uid, p.name); else startChat('demo_'+p.name, p.name); };
 renderProfile();
-window.loadPeople=async ()=>{ try{ const snap=await getDocs(collection(db,'users')); let html=''; realUsers=[]; snap.forEach(d=>{ const u=d.data(); if(u.uid!==me?.uid){ realUsers.push({uid:u.uid,name:u.name,age:u.age,loc:u.loc,status:u.status,pic:u.pic,img:u.pic,likes:0,online:u.online,payMethod:u.payMethod,acctName:u.acctName,acctNum:u.acctNum,balance:u.balance||0}); const dot=u.online?'on':'off'; const txt=u.online?'🟢 Online':'⚫ Offline'; const isFriend=myFriends.includes(u.uid); html+=`<div class="chat-item"><img src="${u.pic||'https://i.pravatar.cc/100?u='+u.uid}"><span class="dot ${dot}"></span><div style="flex:1" onclick="startChat('${u.uid}','${u.name}')"><b>${u.name}</b><br><small>${txt} ${u.status?'• '+u.status:''}</small><br><small style="color:#ff9800;">💰 ${u.payMethod||'MoMo'}: ${u.acctNum||'No account'}</small></div><button onclick="openGiftFor('${u.uid}','${u.name}')" style="background:#ff9800;color:#fff;border:none;padding:8px 10px;border-radius:20px;">🎁</button><button onclick="sendFriendRequest('${u.uid}','${u.name}',this)" style="background:${isFriend?'#00c853':'#7b2ff7'};color:#fff;border:none;padding:8px 10px;border-radius:20px;">${isFriend?'✓ Friend':'👥 Add'}</button><button onclick="startChat('${u.uid}','${u.name}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 10px;border-radius:20px;">Chat</button></div>`; } }); document.getElementById('peopleList').innerHTML=html||'<p style="padding:10px;">No other users yet.</p>'; pi=0; renderProfile(); }catch(e){ document.getElementById('peopleList').innerHTML='<p>Check Firestore Rules</p>'; } };
+window.loadPeople=async ()=>{ try{ const snap=await getDocs(collection(db,'users')); let html=''; realUsers=[]; snap.forEach(d=>{ const u=d.data(); if(u.uid!==me?.uid){ if(isBlocked(u.uid)) return; realUsers.push({uid:u.uid,name:u.name,age:u.age,loc:u.loc,birthday:u.birthday||'',status:u.status,pic:u.pic,img:u.pic,likes:0,online:u.online,payMethod:u.payMethod,acctName:u.acctName,acctNum:u.acctNum,balance:u.balance||0}); const dot=u.online?'on':'off'; const txt=u.online?'🟢 Online':'⚫ Offline'; const isFriend=myFriends.includes(u.uid); const binfo=u.birthday?getBirthdayInfo(u.birthday):null; html+=`<div class="chat-item"><img src="${u.pic||'https://i.pravatar.cc/100?u='+u.uid}"><span class="dot ${dot}"></span><div style="flex:1" onclick="startChat('${u.uid}','${u.name}')"><b>${u.name}</b>${isMuted(u.uid)?' 🔇':''}${binfo&&binfo.isToday?' 🎂':''}<br><small>${txt} ${u.status?'• '+u.status:''}</small><br><small style="color:#ff2e7e;">${binfo?('🎂 '+binfo.display+(binfo.isToday?' 🎉 TODAY!':' • In '+binfo.daysLeft+' days')):''}</small><br><small style="color:#ff9800;">💰 ${u.payMethod||'MoMo'}: ${maskAcct(u.acctNum||'No account')}</small></div><button onclick="openUserSettings('${u.uid}','${u.name}')" style="background:#111;color:#fff;border:none;padding:8px 10px;border-radius:20px;">⚙️</button><button onclick="openGiftFor('${u.uid}','${u.name}')" style="background:#ff9800;color:#fff;border:none;padding:8px 10px;border-radius:20px;">🎁</button><button onclick="sendFriendRequest('${u.uid}','${u.name}',this)" style="background:${isFriend?'#00c853':'#7b2ff7'};color:#fff;border:none;padding:8px 10px;border-radius:20px;">${isFriend?'✓ Friend':'👥 Add'}</button><button onclick="startChat('${u.uid}','${u.name}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 10px;border-radius:20px;">Chat</button></div>`; } }); document.getElementById('peopleList').innerHTML=html||'<p style="padding:10px;">No other users yet. Blocked people no dey show.</p>'; pi=0; renderProfile(); renderBirthdays(); }catch(e){ document.getElementById('peopleList').innerHTML='<p>Check Firestore Rules</p>'; } };
 window.sendFriendRequestFromProfile=()=>{ const p=getCurrentList()[pi%getCurrentList().length]; if(p.uid) sendFriendRequest(p.uid,p.name,null); else toast('Demo person - add real person'); };
 window.sendFriendRequestFromChat=()=>{ if(currentChatUid) sendFriendRequest(currentChatUid,currentChatName,null); };
-window.sendFriendRequest=async (toUid,toName,btn)=>{ if(!me) return; if(toUid===me.uid) return toast('That is you'); if(myFriends.includes(toUid)) return toast('Already your friend'); try{ await addDoc(collection(db,'friendRequests'),{fromUid:me.uid,fromName:myName,toUid,toName,status:'pending',createdAt:serverTimestamp()}); toast('👥 Friend request sent to '+toName); if(btn){ btn.innerText='⏹️ Sent'; btn.style.background='#999'; } }catch(e){ toast('Friend request sent to '+toName); } };
-window.loadFriendRequests=async ()=>{ try{ const snap=await getDocs(query(collection(db,'friendRequests'), where('toUid','==',me.uid), where('status','==','pending'))); let html=''; snap.forEach(d=>{ const r=d.data(); html+=`<div class="friend-card"><img src="https://i.pravatar.cc/100?u=${r.fromUid}"><div style="flex:1;"><b>${r.fromName}</b><br><small>wants to be your friend</small></div><button onclick="acceptFriend('${d.id}','${r.fromUid}','${r.fromName}')" style="background:#00c853;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">Accept ✅</button><button onclick="declineFriend('${d.id}')" style="background:#999;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Remove ❌</button></div>`; }); document.getElementById('friendReqList').innerHTML=html||'<p style="font-size:12px;color:#888;">No friend requests</p>'; const snap2=await getDocs(query(collection(db,'friendRequests'), where('fromUid','==',me.uid), where('status','==','accepted'))); const snap3=await getDocs(query(collection(db,'friendRequests'), where('toUid','==',me.uid), where('status','==','accepted'))); myFriends=[]; let fhtml=''; [...snap2.docs,...snap3.docs].forEach(d=>{ const r=d.data(); const otherUid=r.fromUid===me.uid?r.toUid:r.fromUid; const otherName=r.fromUid===me.uid?r.toName:r.fromName; if(!myFriends.includes(otherUid)) myFriends.push(otherUid); fhtml+=`<div class="friend-card"><img src="https://i.pravatar.cc/100?u=${otherUid}"><div style="flex:1;"><b>${otherName}</b><br><small>✅ Friend</small></div><button onclick="removeFriend('${d.id}','${otherName}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Remove</button><button onclick="startChat('${otherUid}','${otherName}')" style="background:#111;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Chat</button></div>`; }); document.getElementById('friendList').innerHTML=fhtml||'<p style="font-size:12px;color:#888;">No friends yet.</p>'; }catch(e){} };
-window.acceptFriend=async (id,fromUid,fromName)=>{ try{ await updateDoc(doc(db,'friendRequests',id),{status:'accepted'}); }catch(e){} if(!myFriends.includes(fromUid)) myFriends.push(fromUid); toast('✅ You and '+fromName+' are now friends!'); loadFriendRequests(); loadPeople(); };
+window.sendFriendRequest=async (toUid,toName,btn)=>{ if(!me) return; if(toUid===me.uid) return toast('That is you'); if(isBlocked(toUid)) return toast('You blocked this person - Unblock first in Settings'); if(myFriends.includes(toUid)) return toast('Already your friend'); try{ await addDoc(collection(db,'friendRequests'),{fromUid:me.uid,fromName:myName,toUid,toName,status:'pending',createdAt:serverTimestamp()}); pushNotif('👥','Friend request sent','You sent request to '+toName,'friend',toUid); toast('👥 Friend request sent to '+toName); if(btn){ btn.innerText='⏹️ Sent'; btn.style.background='#999'; } }catch(e){ toast('Friend request sent to '+toName); } };
+window.loadFriendRequests=async ()=>{ try{ const snap=await getDocs(query(collection(db,'friendRequests'), where('toUid','==',me.uid), where('status','==','pending'))); let html=''; snap.forEach(d=>{ const r=d.data(); if(isBlocked(r.fromUid)) return; html+=`<div class="friend-card"><img src="https://i.pravatar.cc/100?u=${r.fromUid}"><div style="flex:1;"><b>${r.fromName}</b><br><small>wants to be your friend</small></div><button onclick="acceptFriend('${d.id}','${r.fromUid}','${r.fromName}')" style="background:#00c853;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:900;">Accept ✅</button><button onclick="declineFriend('${d.id}')" style="background:#999;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Remove ❌</button></div>`; }); document.getElementById('friendReqList').innerHTML=html||'<p style="font-size:12px;color:#888;">No friend requests</p>'; const snap2=await getDocs(query(collection(db,'friendRequests'), where('fromUid','==',me.uid), where('status','==','accepted'))); const snap3=await getDocs(query(collection(db,'friendRequests'), where('toUid','==',me.uid), where('status','==','accepted'))); myFriends=[]; let fhtml=''; [...snap2.docs,...snap3.docs].forEach(d=>{ const r=d.data(); const otherUid=r.fromUid===me.uid?r.toUid:r.fromUid; const otherName=r.fromUid===me.uid?r.toName:r.fromName; if(isBlocked(otherUid)) return; if(!myFriends.includes(otherUid)) myFriends.push(otherUid); fhtml+=`<div class="friend-card"><img src="https://i.pravatar.cc/100?u=${otherUid}"><div style="flex:1;"><b>${otherName}</b><br><small>✅ Friend</small></div><button onclick="removeFriend('${d.id}','${otherName}')" style="background:#ff2e7e;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Remove</button><button onclick="startChat('${otherUid}','${otherName}')" style="background:#111;color:#fff;border:none;padding:8px 12px;border-radius:20px;">Chat</button></div>`; }); document.getElementById('friendList').innerHTML=fhtml||'<p style="font-size:12px;color:#888;">No friends yet.</p>'; }catch(e){} };
+window.acceptFriend=async (id,fromUid,fromName)=>{ try{ await updateDoc(doc(db,'friendRequests',id),{status:'accepted'}); }catch(e){} if(!myFriends.includes(fromUid)) myFriends.push(fromUid); pushNotif('👥','New Friend!','You and '+fromName+' are now friends','friend',fromUid); toast('✅ You and '+fromName+' are now friends!'); loadFriendRequests(); loadPeople(); };
 window.declineFriend=async (id)=>{ try{ await deleteDoc(doc(db,'friendRequests',id)); }catch(e){} toast('Friend request removed'); loadFriendRequests(); };
 window.removeFriend=async (id,name)=>{ if(!confirm('Remove '+name+'?')) return; try{ await deleteDoc(doc(db,'friendRequests',id)); }catch(e){} toast('Removed '+name); loadFriendRequests(); loadPeople(); };
 window.openTopUp=()=>{ document.getElementById('topUpModal').classList.add('open'); };
@@ -201,54 +426,61 @@ window.openWithdraw=()=>{ updateWalletUI(); document.getElementById('withdrawMod
 window.openSendMoney=()=>{ document.getElementById('sendMoneyModal').classList.add('open'); };
 window.closeModals=()=>{ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); };
 function askPin(desc,action){ pendingAction=action; document.getElementById('pinDesc').innerText=desc; document.getElementById('pinInput').value=''; document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); document.getElementById('pinModal').classList.add('open'); }
-window.doWithdrawStep1=()=>{ const amt=Number(document.getElementById('withdrawAmount').value); const acct=document.getElementById('withdrawAcct').value; const method=document.getElementById('withdrawMethod').value; if(!amt||amt<=0) return toast('Enter amount'); if(amt>myBalance) return toast('Not enough balance. Top Up first.'); if(!acct) return toast('Enter account'); pendingAction={type:'withdraw',amount:amt,acct,method}; askPin(`Withdraw ${fmt(amt)} to ${method} ${acct}. Enter Wallet PIN.`,pendingAction); };
+window.doWithdrawStep1=()=>{ const amt=Number(document.getElementById('withdrawAmount').value); const acct=document.getElementById('withdrawAcct').value; const method=document.getElementById('withdrawMethod').value; if(!amt||amt<=0) return toast('Enter amount'); if(amt>myBalance) return toast('Not enough balance. Top Up first.'); if(!acct) return toast('Enter account'); pendingAction={type:'withdraw',amount:amt,acct,method}; askPin(`Withdraw ${fmt(amt)} to ${method} ${maskAcct(acct)}. Enter Wallet PIN.`,pendingAction); };
 window.doSendMoneyStep1=()=>{ const to=document.getElementById('sendToName').value; const amt=Number(document.getElementById('sendAmount').value); const note=document.getElementById('sendNote').value; if(!to||!amt) return toast('Enter friend + amount'); if(amt>myBalance) return toast('Not enough balance. Top Up first.'); pendingAction={type:'sendmoney',to,amount:amt,note}; askPin(`Send ${fmt(amt)} to ${to}. Enter Wallet PIN.`,pendingAction); };
 window.confirmPin=async ()=>{ const entered=document.getElementById('pinInput').value; if(!entered||entered.length!==4) return toast('Enter 4-digit PIN'); if(myPin && entered!==myPin) return toast('Wrong PIN! Check Profile'); if(!myPin){ myPin=entered; localStorage.setItem('mydate_pin',entered); toast('PIN set!'); } const a=pendingAction; closeModals(); if(!a) return;
- if(a.type==='withdraw'){ myBalance-=a.amount; await saveBalanceToFirestore(); updateWalletUI(); addTx(`Withdraw to ${a.method} ${a.acct}`,a.amount,'out'); toast(`✅ Withdraw request sent! ${fmt(a.amount)} go come to ${a.acct} soon.`); }
+ if(a.type==='withdraw'){ myBalance-=a.amount; await saveBalanceToFirestore(); updateWalletUI(); addTx(`Withdraw to ${a.method} ${maskAcct(a.acct)}`,a.amount,'out'); toast(`✅ Withdraw request sent! ${fmt(a.amount)} go come soon.`); }
  if(a.type==='sendmoney'){ myBalance-=a.amount; await saveBalanceToFirestore(); updateWalletUI(); addTx(`Sent to ${a.to} - ${a.note||''}`,a.amount,'out'); toast(`✅ Sent ${fmt(a.amount)} to ${a.to}!`); }
  if(a.type==='gift'){ const g=a.gift, toName=a.toName; myBalance-=g.price; await saveBalanceToFirestore(); updateWalletUI(); addTx(`Gift: ${g.emoji} ${g.name} to ${toName}`,g.price,'out'); toast(`🎁 Gift sent! ${g.emoji} ${g.name} to ${toName}`); if(currentChatId){ try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text:`🎁 <b>${myName} sent you a gift!</b><br><span style="font-size:32px;">${g.emoji}</span><br><b>${g.name}</b> - ${fmt(g.price)}<br><small>Paid via Wallet ✅</small>`,type:'gift',createdAt:serverTimestamp()}); }catch(e){} } }
  if(a.type==='paidLike'){ await doPaidLike(a.postId, a.authorUid, a.authorName, a.btn); }
 };
 window.openGiftModal=()=>{ const p=getCurrentList()[pi%getCurrentList().length]; openGiftFor(p.uid||'demo_'+p.name, p.name); };
-window.openGiftFor=(uid,name)=>{ const list=getCurrentList(); const p=list.find(x=>x.uid===uid)||list[pi%list.length]||{name}; document.getElementById('giftToName').innerText=name; document.getElementById('giftToAcct').innerText=p.acctNum?`Receiver: ${p.payMethod||'MoMo'} - ${p.acctNum} (${p.acctName||name})`:'No account yet'; updateWalletUI(); document.getElementById('giftGrid').innerHTML=GIFTS.map((g,i)=>`<div class="gift-item" onclick="chooseGift(${i})"><div style="font-size:36px;">${g.emoji}</div><b>${g.name}</b><span>${fmt(g.price)}</span></div>`).join(''); document.getElementById('giftModal').classList.add('open'); };
+window.openGiftFor=(uid,name)=>{ if(isBlocked(uid)) return toast('You blocked this person'); const list=getCurrentList(); const p=list.find(x=>x.uid===uid)||list[pi%list.length]||{name}; document.getElementById('giftToName').innerText=name; document.getElementById('giftToAcct').innerText=p.acctNum?`Receiver: ${p.payMethod||'MoMo'} - ${maskAcct(p.acctNum)}`:'No account yet'; updateWalletUI(); document.getElementById('giftGrid').innerHTML=GIFTS.map((g,i)=>`<div class="gift-item" onclick="chooseGift(${i})"><div style="font-size:36px;">${g.emoji}</div><b>${g.name}</b><span>${fmt(g.price)}</span></div>`).join(''); document.getElementById('giftModal').classList.add('open'); };
 window.chooseGift=(idx)=>{ const g=GIFTS[idx]; const toName=document.getElementById('giftToName').innerText; if(myBalance<g.price){ closeModals(); toast(`Not enough balance for ${g.name} (${fmt(g.price)}). Top Up first!`); setTimeout(()=>openTopUp(),800); return; } pendingAction={type:'gift',gift:g,toName}; askPin(`Send ${g.emoji} ${g.name} (${fmt(g.price)}) to ${toName}. Enter Wallet PIN.`,pendingAction); };
 window.openDateModal=()=>{ document.getElementById('dateModal').classList.add('open'); };
 window.sendDateRequest=async ()=>{ const type=document.getElementById('dateType').value, place=document.getElementById('datePlace').value, when=document.getElementById('dateWhen').value, note=document.getElementById('dateNote').value; if(!place||!when) return toast('Add where + when'); const p=getCurrentList()[pi%getCurrentList().length]; const toName=p?.name; const toUid=p?.uid; closeModals(); if(!currentChatId && toUid) startChat(toUid, toName); const html=`💌 <b>DATE REQUEST from ${myName}</b><br><b>${type}</b><br>📍 ${place}<br>🕐 ${when}<br>📝 ${note||''}<br><br><button onclick="respondDate('accept')" style="background:#00c853;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:900;">✅ Accept</button> <button onclick="respondDate('decline')" style="background:#999;color:#fff;border:none;padding:8px 14px;border-radius:20px;">❌ Decline</button>`; if(currentChatId){ try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text:html,type:'dateReq',createdAt:serverTimestamp()}); }catch(e){} } toast('💌 Date request sent'); };
 window.respondDate=async (ans)=>{ const msg=ans==='accept'?'✅ Yes! I accept! See you there! ❤️':'❌ Sorry, I cannot make it.'; if(currentChatId){ try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text:msg,type:'text',createdAt:serverTimestamp()}); }catch(e){} } toast(ans==='accept'?'You accepted! 🎉':'You declined'); };
 function addMsgToScreen(text,sender,type,senderName){ const box=document.getElementById('messages'); if(box.innerHTML.includes('No messages yet')) box.innerHTML=''; if(type==='voice') box.innerHTML+=`<div class="msg ${sender===me.uid?'me':'them'}"><audio controls src="${text}"></audio><small>${sender===me.uid?myName:senderName||currentChatName}</small></div>`; else if(type==='gift') box.innerHTML+=`<div class="msg gift ${sender===me.uid?'me':'them'}">${text}<small>${sender===me.uid?myName:senderName||currentChatName}</small></div>`; else if(type==='dateReq') box.innerHTML+=`<div class="msg dateReq ${sender===me.uid?'me':'them'}">${text}<small>${sender===me.uid?myName:senderName||currentChatName}</small></div>`; else box.innerHTML+=`<div class="msg ${sender===me.uid?'me':'them'}">${text}<small>${sender===me.uid?myName:senderName||currentChatName}</small></div>`; box.scrollTop=box.scrollHeight; }
-window.startChat=(uid,name)=>{ currentChatUid=uid; currentChatName=name; currentChatId=[me.uid,uid].sort().join('_'); document.getElementById('chatName').innerText=name; document.getElementById('chatAvatar').src='https://i.pravatar.cc/100?u='+uid; document.getElementById('messages').innerHTML='<p style="color:#888;text-align:center;">No messages yet</p>'; showPage('chatWindow'); if(unsubMsg) unsubMsg(); const q=query(collection(db,'messages'), where('chatId','==',currentChatId), orderBy('createdAt','asc')); unsubMsg=onSnapshot(q,(s)=>{ const box=document.getElementById('messages'); box.innerHTML=''; if(s.empty){ box.innerHTML='<p style="color:#888;text-align:center;">No messages yet - say Hi 👋</p>'; return; } s.forEach(d=>{ const m=d.data(); addMsgToScreen(m.text,m.sender,m.type,m.senderName); }); }); };
-window.sendMsg=async ()=>{ const inp=document.getElementById('msgInput'); const text=inp.value.trim(); if(!text||!currentChatId) return; inp.value=''; addMsgToScreen(text, me.uid, 'text', myName); try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text,type:'text',createdAt:serverTimestamp()}); }catch(e){ toast('Check Firestore Rules'); } };
+window.startChat=(uid,name)=>{ if(isBlocked(uid)) return toast('You blocked '+name+' - Unblock in Settings to chat'); if(settings.friendsOnly && !myFriends.includes(uid) && uid!==me.uid){ if(!confirm(name+' is not your friend. Settings say Only Friends Can Chat. Still chat?')) return; } currentChatUid=uid; currentChatName=name; currentChatId=[me.uid,uid].sort().join('_'); document.getElementById('chatName').innerText=name+(isMuted(uid)?' 🔇 Muted':''); document.getElementById('chatAvatar').src='https://i.pravatar.cc/100?u='+uid; document.getElementById('messages').innerHTML='<p style="color:#888;text-align:center;">No messages yet</p>'; showPage('chatWindow'); if(unsubMsg) unsubMsg(); const q=query(collection(db,'messages'), where('chatId','==',currentChatId), orderBy('createdAt','asc')); unsubMsg=onSnapshot(q,(s)=>{ const box=document.getElementById('messages'); box.innerHTML=''; if(s.empty){ box.innerHTML='<p style="color:#888;text-align:center;">No messages yet - say Hi 👋</p>'; return; } s.forEach(d=>{ const m=d.data(); if(isBlocked(m.sender) && m.sender!==me.uid) return; addMsgToScreen(m.text,m.sender,m.type,m.senderName); }); }); };
+window.sendMsg=async ()=>{ const inp=document.getElementById('msgInput'); const text=inp.value.trim(); if(!text||!currentChatId) return; if(isBlocked(currentChatUid)) return toast('Blocked - unblock first'); inp.value=''; addMsgToScreen(text, me.uid, 'text', myName); try{ await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text,type:'text',createdAt:serverTimestamp()}); }catch(e){ toast('Check Firestore Rules'); } };
 window.toggleVoice=async ()=>{ if(!isRecording){ try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=async ()=>{ const blob=new Blob(audioChunks,{type:'audio/webm'}); const reader=new FileReader(); reader.onload=async ()=>{ addMsgToScreen(reader.result,me.uid,'voice',myName); await addDoc(collection(db,'messages'),{chatId:currentChatId,sender:me.uid,senderName:myName,text:reader.result,type:'voice',createdAt:serverTimestamp()}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); isRecording=true; document.getElementById('voiceBtn').innerText='⏹️'; }catch(e){ toast('Allow microphone'); } } else { mediaRecorder.stop(); isRecording=false; document.getElementById('voiceBtn').innerText='🎤'; } };
 window.startRecord=async ()=>{
   try{
     if(!me) return toast('Login first');
+    document.getElementById('recordStatus').innerText='Asking camera... Tap ALLOW';
     recStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:true});
     const prev=document.getElementById('recordPreview'); prev.style.display='block'; prev.srcObject=recStream; prev.play();
-    recChunks=[]; recordedBlob=null;
-    recRecorder = new MediaRecorder(recStream, {mimeType:'video/webm'});
+    recChunks=[]; recordedBlob=null; chosenFile=null;
+    try{ recRecorder = new MediaRecorder(recStream, {mimeType:'video/webm'}); }catch(e){ recRecorder = new MediaRecorder(recStream); }
     recRecorder.ondataavailable=e=>{ if(e.data.size>0) recChunks.push(e.data); };
     recRecorder.onstop=()=>{
       recordedBlob = new Blob(recChunks, {type:'video/webm'});
       prev.srcObject=null; prev.src=URL.createObjectURL(recordedBlob); prev.controls=true; prev.muted=false;
       document.getElementById('recordStatus').innerText='✅ Video recorded! Tap Post Video to upload.';
+      document.getElementById('fileNameText').innerText='✅ Recorded video ready - Tap Post Video';
       toast('Recorded! Tap Post Video');
     };
     recRecorder.start(); isRec=true;
     document.getElementById('recordStatus').innerText='🔴 Recording... Tap Stop when done';
-  }catch(e){ toast('Allow camera + mic: '+e.message); }
+    document.getElementById('recordBtn').innerText='🔴 Recording...';
+  }catch(e){
+    document.getElementById('recordStatus').innerText='❌ Permission denied - Tap Fix Camera Permission below, allow, refresh';
+    toast('Allow camera + mic: Permission denied - Tap 🔒 lock > Allow');
+  }
 };
 window.stopRecord=()=>{
   if(!isRec) return toast('Tap Record first');
-  try{ recRecorder.stop(); recStream.getTracks().forEach(t=>t.stop()); isRec=false; document.getElementById('recordStatus').innerText='Processing...'; }catch(e){}
+  try{ recRecorder.stop(); recStream.getTracks().forEach(t=>t.stop()); isRec=false; document.getElementById('recordStatus').innerText='Processing...'; document.getElementById('recordBtn').innerText='📹 Record'; }catch(e){}
 };
 window.postVideo=async ()=>{
   const fileInput=document.getElementById('postVideo');
-  const file=fileInput.files[0];
+  const file=fileInput.files[0] || chosenFile;
   const cap=document.getElementById('postCaption').value;
   let uploadFile = recordedBlob ? new File([recordedBlob], 'recorded_'+Date.now()+'.webm', {type:'video/webm'}) : file;
-  if(!uploadFile) return toast('Record a video OR choose a video first');
-  if(uploadFile.size > 50*1024*1024) return toast('Video too big! Use video under 50MB');
+  if(!uploadFile){ document.getElementById('uploadStatus').innerText='❌ No video! Tap Record OR Tap Choose Video From Phone first, wait for preview, then Post'; return toast('No video selected! Tap Record OR Choose Video From Phone first'); }
+  if(uploadFile.size > 50*1024*1024){ document.getElementById('uploadStatus').innerText='❌ Video too big! Use video under 50MB - trim am'; return toast('Video too big! Use video under 50MB'); }
   if(!me) return toast('Login first');
+  document.getElementById('uploadStatus').innerText='⏳ Uploading... wait, no close app';
   try{
     toast('Uploading video... wait ⏳');
     const fileName = 'videos/'+me.uid+'_'+Date.now()+'_'+uploadFile.name;
@@ -256,15 +488,27 @@ window.postVideo=async ()=>{
     await uploadBytes(storageRef, uploadFile);
     const url = await getDownloadURL(storageRef);
     await addDoc(collection(db,'posts'),{author:myName,authorUid:me.uid,caption:cap,video:url,likes:0,likedBy:[],createdAt:serverTimestamp()});
-    document.getElementById('postCaption').value=''; fileInput.value=''; recordedBlob=null;
-    document.getElementById('recordPreview').style.display='none'; document.getElementById('recordStatus').innerText='';
+    document.getElementById('postCaption').value=''; fileInput.value=''; chosenFile=null; recordedBlob=null;
+    document.getElementById('recordPreview').style.display='none'; document.getElementById('recordStatus').innerText=''; document.getElementById('fileNameText').innerText=''; document.getElementById('uploadStatus').innerText='✅ Posted!';
     toast('Video posted! 🎬');
     loadFeed();
-  }catch(e){ console.log(e); toast('Upload failed: '+e.message+' - Turn ON Storage in Firebase'); }
+  }catch(e){
+    console.log(e);
+    document.getElementById('uploadStatus').innerText='⚠️ Firebase Storage blocked: '+e.message+' - Saving for this phone only. Fix Storage Rules to show to everybody.';
+    try{
+      const localUrl=URL.createObjectURL(uploadFile);
+      const localPost={id:'local_'+Date.now(),author:myName,authorUid:me.uid,caption:cap,video:localUrl,likes:0,likedBy:[],isLocal:true};
+      localPosts.unshift(localPost); localStorage.setItem('mydate_localPosts',JSON.stringify(localPosts.map(p=>({...p,video:''}))));
+      allPostsCache.unshift(localPost); renderFeedList(allPostsCache);
+      toast('Video saved for this phone only! Fix Storage Rules to show to all');
+    }catch(e2){ toast('Upload failed: '+e.message+' - Turn ON Storage in Firebase'); }
+  }
 };
 window.likePost=async (postId, authorUid, authorName, btn)=>{
   if(!me) return toast('Login first');
   if(authorUid===me.uid) return toast('You cannot pay yourself');
+  if(isBlocked(authorUid)) return toast('You blocked this person');
+  if(String(postId).startsWith('local_')){ toast('Local video - like no go pay, only real posted videos dey pay'); return; }
   const already = btn.dataset.liked==='1';
   if(already){
     if(!confirm('Unlike? GH₵1 go come back to your wallet.')) return;
@@ -287,13 +531,14 @@ async function doPaidLike(postId, authorUid, authorName, btn){
     myBalance -= 1; await saveBalanceToFirestore(); updateWalletUI(); addTx('Paid Like GH₵1 to '+authorName, 1, 'out');
     await updateDoc(doc(db,'posts',postId), {likes: increment(1), likedBy: arrayUnion(me.uid)});
     try{ const snap=await getDocs(query(collection(db,'users'), where('uid','==',authorUid))); snap.forEach(async d=>{ await updateDoc(doc(db,'users',d.id), {balance: increment(1)}); }); }catch(e){}
+    pushNotif('❤️','New Like!','You liked '+authorName+' - GH₵1 sent','like',authorUid);
     toast('❤️ Liked! GH₵1 sent to '+authorName);
     loadFeed();
   }catch(e){ toast('Like failed: '+e.message); }
 }
 window.followPost=(name,btn)=>{ btn.innerText=btn.innerText.includes('Following')?'➕ Follow':'✓ Following'; };
-window.loadFeed=async ()=>{ try{ const q=query(collection(db,'posts'), orderBy('createdAt','desc')); const snap=await getDocs(q); allPostsCache=[]; snap.forEach(d=>{ const p=d.data(); p.id=d.id; allPostsCache.push(p); }); renderFeedList(allPostsCache); }catch(e){ document.getElementById('feedList').innerHTML='<p style="padding:0 16px;color:red;">Feed error: '+e.message+'</p>'; } };
-window.startCall=async (isVideo)=>{ document.getElementById('callScreen').style.display='flex'; document.getElementById('callStatus').innerText=isVideo?'Video Call - Connecting...':'Audio Call - Connecting...'; try{ localStream=await navigator.mediaDevices.getUserMedia({video:isVideo,audio:true}); document.getElementById('myVideo').srcObject=localStream; document.getElementById('remoteVideo').srcObject=localStream; document.getElementById('callStatus').innerText='You are live'; }catch(e){ toast('Allow camera/mic'); endCall(); } };
+window.loadFeed=async ()=>{ try{ const q=query(collection(db,'posts'), orderBy('createdAt','desc')); const snap=await getDocs(q); allPostsCache=[]; snap.forEach(d=>{ const p=d.data(); p.id=d.id; if(isBlocked(p.authorUid)) return; allPostsCache.push(p); }); renderFeedList(allPostsCache); }catch(e){ document.getElementById('feedList').innerHTML='<p style="padding:0 16px;color:red;">Feed error: '+e.message+'</p>'; } };
+window.startCall=async (isVideo)=>{ if(isBlocked(currentChatUid)) return toast('Blocked person'); document.getElementById('callScreen').style.display='flex'; document.getElementById('callStatus').innerText=isVideo?'Video Call - Connecting...':'Audio Call - Connecting...'; try{ localStream=await navigator.mediaDevices.getUserMedia({video:isVideo,audio:true}); document.getElementById('myVideo').srcObject=localStream; document.getElementById('remoteVideo').srcObject=localStream; document.getElementById('callStatus').innerText='You are live'; }catch(e){ toast('Allow camera/mic'); endCall(); } };
 window.endCall=()=>{ if(localStream) localStream.getTracks().forEach(t=>t.stop()); document.getElementById('callScreen').style.display='none'; };
 window.toggleMute=()=>{ if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled); };
 window.toggleCam=()=>{ if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!t.enabled); };
